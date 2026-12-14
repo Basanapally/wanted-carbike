@@ -8,6 +8,22 @@ service cloud.firestore {
     function validIndianPhone(phone) {
       return phone is string && phone.matches('^[6-9][0-9]{9}$');
     }
+    // Firebase Phone Auth puts the OTP-verified number in the ID token as
+    // phone_number (E.164). Posting requires that claim to be an Indian
+    // mobile, and adPrivate must store exactly that verified number.
+    function verifiedPhoneClaim() {
+      return signedIn()
+        && 'phone_number' in request.auth.token
+        && request.auth.token.phone_number is string
+        && request.auth.token.phone_number.matches('^[+][9][1][6-9][0-9]{9}$');
+    }
+    function verifiedPhoneMatches(data) {
+      return verifiedPhoneClaim()
+        && validIndianPhone(data.get('phone', ''))
+        && data.get('phoneVerified', false) == true
+        && data.get('verifiedPhone', '') == '+91' + data.get('phone', '')
+        && request.auth.token.phone_number == data.get('verifiedPhone', '');
+    }
     function userData() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
@@ -22,9 +38,9 @@ service cloud.firestore {
     }
     match /ads/{adId} {
       allow read: if true;
-      // Only a seller with a verified email may post. The seller phone is
-      // never stored on the public ad document (see adPrivate below).
-      allow create: if verifiedEmail()
+      // Only a seller with a verified email and an OTP-verified phone may post.
+      // The seller phone is never stored on the public ad document (see adPrivate).
+      allow create: if verifiedEmail() && verifiedPhoneClaim()
         && request.resource.data.sellerUid == request.auth.uid
         && !('phone' in request.resource.data)
         && !('sellerEmail' in request.resource.data);
@@ -37,7 +53,10 @@ service cloud.firestore {
     }
     match /adPhotos/{adId} {
       allow read: if signedIn();
-      allow create, update: if verifiedEmail()
+      allow create: if verifiedEmail() && verifiedPhoneClaim()
+        && request.resource.data.sellerUid == request.auth.uid;
+      allow update: if verifiedEmail()
+        && resource.data.sellerUid == request.auth.uid
         && request.resource.data.sellerUid == request.auth.uid;
       allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
@@ -45,10 +64,20 @@ service cloud.firestore {
       // Seller phone/WhatsApp: readable only by the seller or a Premium user.
       allow read: if signedIn()
         && (resource.data.sellerUid == request.auth.uid || isPremium());
-      // A valid 10-digit Indian mobile is mandatory for every listing.
-      allow create, update: if verifiedEmail()
+      // A valid 10-digit Indian mobile is mandatory for every listing, and
+      // on create it must be the OTP-verified phone_number in the ID token,
+      // stored as phone + verifiedPhone (+91...) with phoneVerified true.
+      allow create: if verifiedEmail()
         && request.resource.data.sellerUid == request.auth.uid
-        && validIndianPhone(request.resource.data.get('phone', ''));
+        && verifiedPhoneMatches(request.resource.data);
+      // Updates may keep the existing number; changing it requires the new
+      // number to be OTP-verified on the account first.
+      allow update: if verifiedEmail()
+        && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.sellerUid == request.auth.uid
+        && validIndianPhone(request.resource.data.get('phone', ''))
+        && (request.resource.data.get('phone', '') == resource.data.get('phone', '')
+          || verifiedPhoneMatches(request.resource.data));
       allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
     match /users/{uid} {
