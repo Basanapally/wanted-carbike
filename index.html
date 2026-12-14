@@ -84,7 +84,18 @@ nav { position: fixed; top:0; width:100%; height:70px; display:flex; justify-con
 
 <div class="ads-section">
     <h2 style="font-size:1.1rem; margin-bottom:15px; border-left:3px solid var(--primary); padding-left:10px;">LATEST LISTINGS</h2>
-    <div class="ads-grid" id="adsGrid">Loading latest ads...</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 18px;background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:14px;">
+<input id="wcbSearch" type="search" placeholder="Search brand/model/city" style="padding:11px;border-radius:10px;border:1px solid #444;background:#121212;color:white;">
+<select id="wcbBudget" style="padding:11px;border-radius:10px;border:1px solid #444;background:#121212;color:white;"><option value="">Any budget</option><option value="50000">Under ₹50,000</option><option value="100000">Under ₹1 lakh</option><option value="300000">Under ₹3 lakh</option><option value="500000">Under ₹5 lakh</option><option value="1000000">Under ₹10 lakh</option></select>
+<select id="wcbYear" style="padding:11px;border-radius:10px;border:1px solid #444;background:#121212;color:white;"><option value="">Any year</option><option>2024</option><option>2022</option><option>2020</option><option>2018</option><option>2015</option></select>
+<select id="wcbSort" style="padding:11px;border-radius:10px;border:1px solid #444;background:#121212;color:white;"><option value="new">Sort: Newest</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="km">KM: Low to High</option></select>
+</div><p id="wcbCount" style="color:#aaa;font-size:.85rem;margin:0 0 12px;"></p>
+<script>
+function wcbApplyFilters(){var grid=document.querySelector('.ads-grid');if(!grid)return;var q=(document.getElementById('wcbSearch').value||'').toLowerCase();var budget=Number(document.getElementById('wcbBudget').value||0);var year=Number(document.getElementById('wcbYear').value||0);var sort=document.getElementById('wcbSort').value;var cards=[].slice.call(grid.children).filter(function(x){return x.dataset&&x.dataset.search!==undefined;});cards.forEach(function(card){var ok=(!q||card.dataset.search.indexOf(q)>-1)&&(!budget||Number(card.dataset.price||0)<=budget)&&(!year||Number(card.dataset.year||0)>=year);card.style.display=ok?'':'none';});cards.sort(function(a,b){if(sort==='low')return Number(a.dataset.price||0)-Number(b.dataset.price||0);if(sort==='high')return Number(b.dataset.price||0)-Number(a.dataset.price||0);if(sort==='km')return Number(a.dataset.km||999999)-Number(b.dataset.km||999999);return 0;});cards.forEach(function(card){grid.appendChild(card);});var shown=cards.filter(function(c){return c.style.display!=='none';}).length;document.getElementById('wcbCount').textContent=cards.length?shown+' vehicle(s) found':'';}
+document.addEventListener('input',function(e){if(e.target.id&&e.target.id.indexOf('wcb')===0)wcbApplyFilters();});
+setInterval(wcbApplyFilters,1200);
+</script>
+<div class="ads-grid" id="adsGrid">Loading latest ads...</div>
 </div>
 
 <!-- Premium Modal -->
@@ -162,7 +173,7 @@ async function fetchAds() {
             const adId = doc.id;
             const img = (data.photos && data.photos.length>0) ? data.photos[0] : 'https://via.placeholder.com/300?text=No+Image';
             grid.innerHTML += `
-            <a href="product-details.html?id=${adId}" class="ad-link">
+            <a href="product-details.html?id=${adId}" class="ad-link" data-search="${(data.brand+' '+data.model+' '+(data.city||data.location||'')+' '+(data.category||'')).toLowerCase()}" data-price="${data.price||0}" data-year="${data.year||0}" data-km="${data.km||0}">
                 <div class="ad-card">
                     <img src="${img}" class="ad-img" alt="Vehicle">
                     <div class="ad-info">
