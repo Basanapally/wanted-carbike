@@ -69,7 +69,7 @@ import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
+    apiKey: "AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",
     authDomain: "wanted-carbike-62581.firebaseapp.com",
     projectId: "wanted-carbike-62581",
     storageBucket: "wanted-carbike-62581.appspot.com",
@@ -81,10 +81,10 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 let currentUser=null, isPremium=false;
-const authReady=new Promise(resolve=>onAuthStateChanged(auth,async u=>{currentUser=u;if(u){try{const us=await getDoc(doc(db,"users",u.uid));const d=us.exists()?us.data():{};const until=d.premiumUntil?.toDate?d.premiumUntil.toDate():(d.premiumUntil?new Date(d.premiumUntil):null);isPremium=!!(d.isPremium||d.premium||(until&&until>new Date()));}catch(e){}}resolve();}));
+const authReady=new Promise(resolve=>onAuthStateChanged(auth,async u=>{currentUser=u;if(u){try{const us=await getDoc(doc(db,"users",u.uid));const d=us.exists()?us.data():{};const until=d.premiumUntil?.toDate?d.premiumUntil.toDate():(d.premiumUntil?new Date(d.premiumUntil):null);isPremium=!!(d.isPremium||d.premium||(until&&until>new Date()));}catch(e){}}resolve();if(window.__wcbAuthUid!==undefined&&window.__wcbAuthUid!==(u?u.uid:null))loadVehicleData();window.__wcbAuthUid=u?u.uid:null;}));
 
 const urlParams = new URLSearchParams(window.location.search);
-const adId = urlParams.get('id');
+const adId = urlParams.get('id'); (function(){const b=document.getElementById('favBtn'),s=document.getElementById('favStatus');if(!b||!adId)return;const k='wcb_fav_'+adId;const paint=()=>{const on=localStorage.getItem(k)==='1';b.textContent=on?'❤️ Saved to favourites':'🤍 Favourite';b.setAttribute('aria-pressed',on?'true':'false');};paint();b.addEventListener('click',()=>{const on=localStorage.getItem(k)==='1';if(on){localStorage.removeItem(k);if(s)s.textContent='Removed from favourites.';}else{localStorage.setItem(k,'1');if(s)s.textContent='Saved to favourites on this device.';}paint();});})();
 
 async function loadVehicleData() {
     await authReady;
@@ -99,9 +99,9 @@ async function loadVehicleData() {
 
         if (snap.exists()) {
             const data = snap.data();
-            let allPhotos = data.photos || [];
+            let allPhotos=[...(Array.isArray(data.photos)?data.photos:[]),...(Array.isArray(data.images)?data.images:[]),data.photo,data.image].filter(x=>typeof x==='string'&&x);
             let sellerPhone = null;
-            if(currentUser){try{const ph=await getDoc(doc(db,"adPhotos",adId));if(ph.exists())allPhotos=allPhotos.concat(ph.data().extraPhotos||[]);}catch(e){}}
+            if(currentUser){try{const ph=await getDoc(doc(db,"adPhotos",adId));if(ph.exists()){const ex=ph.data();allPhotos=allPhotos.concat(ex.extraPhotos||[],ex.photos||[],ex.images||[]);} allPhotos=[...new Set(allPhotos.filter(x=>typeof x==='string'&&x))];}catch(e){}}
             if(isPremium){try{const pr=await getDoc(doc(db,"adPrivate",adId));if(pr.exists())sellerPhone=pr.data().phone;}catch(e){}}
             const photos = currentUser ? allPhotos : allPhotos.slice(0,2);
             const galleryHtml = photos.length > 0 
@@ -146,5 +146,5 @@ async function loadVehicleData() {
 loadVehicleData();
 </script>
 
-<div style="max-width:760px;margin:24px auto;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap;"><button onclick="navigator.share?navigator.share({title:document.title,url:location.href}):navigator.clipboard.writeText(location.href).then(()=>alert('Link copied'))" style="flex:1;padding:13px;border-radius:10px;border:1px solid #ffd700;background:#1e1e1e;color:#ffd700;font-weight:700;cursor:pointer;">Share</button><button onclick="localStorage.setItem('wcb_fav_'+new URLSearchParams(location.search).get('id'),'1');alert('Saved to favourites on this device')" style="flex:1;padding:13px;border-radius:10px;border:1px solid #4dff88;background:#1e1e1e;color:#4dff88;font-weight:700;cursor:pointer;">♥ Favourite</button><a href="https://wa.me/919701718181?text=Report%20this%20Wanted%20CarBike%20ad%3A%20" onclick="this.href+=encodeURIComponent(location.href)" target="_blank" style="flex:1;text-align:center;padding:13px;border-radius:10px;border:1px solid #ff4d4d;background:#1e1e1e;color:#ff4d4d;font-weight:700;text-decoration:none;">Report this ad</a></div></body>
+<div style="max-width:760px;margin:24px auto;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap;"><button onclick="navigator.share?navigator.share({title:document.title,url:location.href}):navigator.clipboard.writeText(location.href).then(()=>alert('Link copied'))" style="flex:1;padding:13px;border-radius:10px;border:1px solid #ffd700;background:#1e1e1e;color:#ffd700;font-weight:700;cursor:pointer;">Share</button><button id="favBtn" type="button" aria-pressed="false" style="flex:1;padding:13px;border-radius:10px;border:1px solid #4dff88;background:#1e1e1e;color:#4dff88;font-weight:700;cursor:pointer;">🤍 Favourite</button><span id="favStatus" role="status" aria-live="polite" style="flex-basis:100%;text-align:center;color:#4dff88;min-height:1.2em;"></span><a href="https://wa.me/919701718181?text=Report%20this%20Wanted%20CarBike%20ad%3A%20" onclick="this.href+=encodeURIComponent(location.href)" target="_blank" style="flex:1;text-align:center;padding:13px;border-radius:10px;border:1px solid #ff4d4d;background:#1e1e1e;color:#ff4d4d;font-weight:700;text-decoration:none;">Report this ad</a></div></body>
 </html>
