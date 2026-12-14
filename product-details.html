@@ -111,7 +111,7 @@ async function loadVehicleData() {
                         <div class="spec-card"><small>Year</small><b>${data.year || 'N/A'}</b></div>
                         <div class="spec-card"><small>KM Driven</small><b>${data.km || '0'} km</b></div>
                         <div class="spec-card"><small>Category</small><b>${data.category}</b></div>
-                        <div class="spec-card"><small>Type</small><b>Verified Ad</b></div>
+                        <div class="spec-card"><small>Type</small><b>Verified Ad</b></div><div class="spec-card"><small>City</small><b>${data.city||data.location||'Not given'}</b></div><div class="spec-card"><small>Fuel</small><b>${data.fuel||'Not given'}</b></div><div class="spec-card"><small>Owner</small><b>${data.owner||'Not given'}</b></div><div class="spec-card"><small>Insurance</small><b>${data.insurance||'Not given'}</b></div>
                     </div>
 
                     <div class="desc-section">
