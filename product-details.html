@@ -66,6 +66,7 @@ body { margin: 0; font-family: 'Poppins', sans-serif; background: var(--dark); c
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const firebaseConfig = {
     apiKey: "YOUR_API_KEY",
@@ -78,11 +79,15 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
+let currentUser=null, isPremium=false;
+const authReady=new Promise(resolve=>onAuthStateChanged(auth,async u=>{currentUser=u;if(u){try{const us=await getDoc(doc(db,"users",u.uid));const d=us.exists()?us.data():{};const until=d.premiumUntil?.toDate?d.premiumUntil.toDate():(d.premiumUntil?new Date(d.premiumUntil):null);isPremium=!!(d.isPremium||d.premium||(until&&until>new Date()));}catch(e){}}resolve();}));
 
 const urlParams = new URLSearchParams(window.location.search);
 const adId = urlParams.get('id');
 
 async function loadVehicleData() {
+    await authReady;
     if (!adId) {
         document.getElementById('detailsPage').innerHTML = "No vehicle selected.";
         return;
@@ -94,14 +99,15 @@ async function loadVehicleData() {
 
         if (snap.exists()) {
             const data = snap.data();
-            const photos = data.photos || [];
+            const allPhotos = data.photos || [];
+            const photos = currentUser ? allPhotos : allPhotos.slice(0,2);
             const galleryHtml = photos.length > 0 
                 ? photos.map(url => `<img src="${url}">`).join('')
                 : `<img src="https://via.placeholder.com/400x300?text=No+Images+Available">`;
 
             document.getElementById('detailsPage').innerHTML = `
                 <div class="gallery-container">${galleryHtml}</div>
-                <p class="swipe-hint">${photos.length > 1 ? '← Swipe to see more photos →' : ''}</p>
+                <p class="swipe-hint">${currentUser ? (photos.length>1?'← Swipe to see more photos →':'') : (allPhotos.length>2?'Showing 2 of '+allPhotos.length+' photos — register free to see all photos':'')}</p>
 
                 <div class="main-content">
                     <div class="price-tag">₹${Number(data.price).toLocaleString('en-IN')}</div>
@@ -121,21 +127,7 @@ async function loadVehicleData() {
 
                     <!-- PAYMENT SECTION -->
                     <div class="lock-box">
-                        <h3>⭐ Seller Details Locked</h3>
-                        <p>To see the phone number and WhatsApp of this seller, you must be a premium member. Premium is ₹99 for 30 days.</p>
-
-                        <p style="margin: 10px 0; font-size:0.85rem; color:#ffd700;">STEP 1: Scan QR to Pay</p>
-                        <div class="qr-section">
-                            <img src="QR.jpeg" alt="Payment QR">
-                        </div>
-
-                        <p style="margin: 10px 0; font-size:0.85rem; color:#aaa;">STEP 2: Send screenshot via WhatsApp for activation</p>
-                        <a href="https://wa.me/919701718181?text=Hi%20Wanted%20CarBike!%20I%20want%20to%20activate%20Premium.%20Vehicle%20ID:%20${adId}" target="_blank" class="btn-pay">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp">
-                            Send Screenshot
-                        </a>
-
-                        <p class="pay-note">Activation takes max 30 minutes. For any issues contact +91 9701718181 via WhatsApp.</p>
+                        ${isPremium ? `<h3>✅ Seller Contact Unlocked</h3><p style="font-size:1.2rem;color:#ffd700;font-weight:700;">${data.phone||data.sellerPhone||'Seller phone not given'}</p>` : currentUser ? `<h3>⭐ Seller Contact Locked</h3><p>You are registered. Take Premium <b>₹99 for 30 days</b> to see seller phone and WhatsApp.</p><a href="premium-plans.html" class="btn-pay">Take Premium ₹99</a>` : `<h3>🔐 Register Free to Contact Seller</h3><p>Browse all listings free. Register or login first, then take Premium ₹99 for 30 days to see seller contact details and all photos.</p><a href="register.html?next=${encodeURIComponent(location.pathname+location.search)}" class="btn-pay">Register Free</a><p style="margin-top:12px;"><a href="login.html?next=${encodeURIComponent(location.pathname+location.search)}" style="color:#ffd700;">Already registered? Login</a></p>`}
                     </div>
                 </div>
             `;

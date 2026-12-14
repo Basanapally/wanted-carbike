@@ -56,7 +56,7 @@
     // 4. Security: If user is ALREADY logged in, send them to dashboard immediately
     onAuthStateChanged(auth, (user) => {
         if (user) {
-            window.location.href = "dashboard.html";
+            window.location.href = new URLSearchParams(location.search).get("next") || "dashboard.html";
         }
     });
 
@@ -79,7 +79,7 @@
             .then((userCredential) => {
                 // SUCCESS: Redirect to Dashboard
                 console.log("Login successful!");
-                window.location.href = "dashboard.html";
+                window.location.href = new URLSearchParams(location.search).get("next") || "dashboard.html";
             })
             .catch((error) => {
                 // FAILURE: Reset button and show error
