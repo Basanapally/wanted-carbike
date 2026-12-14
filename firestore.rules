@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isPremium() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.premiumUntil > request.time;
+    }
+    match /ads/{adId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.sellerUid == request.auth.uid
+        && !('phone' in request.resource.data) && !('sellerEmail' in request.resource.data);
+      allow update, delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
+    }
+    match /adPhotos/{adId} {
+      allow read: if signedIn();
+      allow create, update, delete: if signedIn() && request.resource.data.sellerUid == request.auth.uid;
+    }
+    match /adPrivate/{adId} {
+      allow read: if signedIn() && (resource.data.sellerUid == request.auth.uid || isPremium());
+      allow create, update, delete: if signedIn() && request.resource.data.sellerUid == request.auth.uid;
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && !('isPremium' in request.resource.data) && !('premiumUntil' in request.resource.data);
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['fullName','phone','email']);
+    }
+  }
+}

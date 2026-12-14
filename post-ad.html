@@ -13,7 +13,7 @@
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import {getFirestore,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import {getFirestore,collection,addDoc,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",authDomain:"wanted-carbike-62581.firebaseapp.com",projectId:"wanted-carbike-62581",storageBucket:"wanted-carbike-62581.firebasestorage.app",messagingSenderId:"537372034018",appId:"1:537372034018:web:ffb3999335b29407dbafbb"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);let user=null;
 onAuthStateChanged(auth,u=>{user=u;if(!u){alert('Please login first to post your vehicle.');location.href='login.html';}});
@@ -23,6 +23,6 @@ document.getElementById('postBtn').onclick=async()=>{const btn=document.getEleme
 if(!user)return;if(!val('brand')||!val('model')||!val('year')||!val('km')||!val('price')||!val('city')||!val('phone')||files.length===0){alert('Please fill all required fields and add at least 1 photo.');return;}
 btn.disabled=true;btn.innerText='Posting...';
 try{const photos=[];for(const f of files)photos.push(await readPhoto(f));
-await addDoc(collection(db,'ads'),{category:val('category'),brand:val('brand'),model:val('model'),year:Number(val('year')),km:Number(val('km')),price:Number(val('price')),city:val('city'),location:val('city'),fuel:val('fuel'),transmission:val('transmission'),owner:val('owner'),insurance:val('insurance'),phone:val('phone'),desc:val('desc'),photos,sellerEmail:user.email,postedAt:serverTimestamp(),status:'active'});
+const adRef=await addDoc(collection(db,'ads'),{category:val('category'),brand:val('brand'),model:val('model'),year:Number(val('year')),km:Number(val('km')),price:Number(val('price')),city:val('city'),location:val('city'),fuel:val('fuel'),transmission:val('transmission'),owner:val('owner'),insurance:val('insurance'),desc:val('desc'),photos:photos.slice(0,2),photoCount:photos.length,sellerUid:user.uid,postedAt:serverTimestamp(),status:'active'});await setDoc(doc(db,'adPhotos',adRef.id),{extraPhotos:photos.slice(2),sellerUid:user.uid});await setDoc(doc(db,'adPrivate',adRef.id),{phone:val('phone'),sellerEmail:user.email,sellerUid:user.uid});
 alert('Your vehicle ad is posted successfully!');location.href='dashboard.html';}catch(e){console.error(e);alert('Posting failed. Please try smaller photos or contact support on WhatsApp +91 97017 18181.');btn.disabled=false;btn.innerText='Post My Vehicle';}};
 </script></body></html>

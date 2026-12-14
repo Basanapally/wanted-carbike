@@ -99,7 +99,10 @@ async function loadVehicleData() {
 
         if (snap.exists()) {
             const data = snap.data();
-            const allPhotos = data.photos || [];
+            let allPhotos = data.photos || [];
+            let sellerPhone = null;
+            if(currentUser){try{const ph=await getDoc(doc(db,"adPhotos",adId));if(ph.exists())allPhotos=allPhotos.concat(ph.data().extraPhotos||[]);}catch(e){}}
+            if(isPremium){try{const pr=await getDoc(doc(db,"adPrivate",adId));if(pr.exists())sellerPhone=pr.data().phone;}catch(e){}}
             const photos = currentUser ? allPhotos : allPhotos.slice(0,2);
             const galleryHtml = photos.length > 0 
                 ? photos.map(url => `<img src="${url}">`).join('')
@@ -127,7 +130,7 @@ async function loadVehicleData() {
 
                     <!-- PAYMENT SECTION -->
                     <div class="lock-box">
-                        ${isPremium ? `<h3>✅ Seller Contact Unlocked</h3><p style="font-size:1.2rem;color:#ffd700;font-weight:700;">${data.phone||data.sellerPhone||'Seller phone not given'}</p>` : currentUser ? `<h3>⭐ Seller Contact Locked</h3><p>You are registered. Take Premium <b>₹99 for 30 days</b> to see seller phone and WhatsApp.</p><a href="premium-plans.html" class="btn-pay">Take Premium ₹99</a>` : `<h3>🔐 Register Free to Contact Seller</h3><p>Browse all listings free. Register or login first, then take Premium ₹99 for 30 days to see seller contact details and all photos.</p><a href="register.html?next=${encodeURIComponent(location.pathname+location.search)}" class="btn-pay">Register Free</a><p style="margin-top:12px;"><a href="login.html?next=${encodeURIComponent(location.pathname+location.search)}" style="color:#ffd700;">Already registered? Login</a></p>`}
+                        ${isPremium ? `<h3>✅ Seller Contact Unlocked</h3><p style="font-size:1.2rem;color:#ffd700;font-weight:700;">${sellerPhone||'Seller phone not given'}</p>` : currentUser ? `<h3>⭐ Seller Contact Locked</h3><p>You are registered. Take Premium <b>₹99 for 30 days</b> to see seller phone and WhatsApp.</p><a href="premium-plans.html" class="btn-pay">Take Premium ₹99</a>` : `<h3>🔐 Register Free to Contact Seller</h3><p>Browse all listings free. Register or login first, then take Premium ₹99 for 30 days to see seller contact details and all photos.</p><a href="register.html?next=${encodeURIComponent(location.pathname+location.search)}" class="btn-pay">Register Free</a><p style="margin-top:12px;"><a href="login.html?next=${encodeURIComponent(location.pathname+location.search)}" style="color:#ffd700;">Already registered? Login</a></p>`}
                     </div>
                 </div>
             `;
