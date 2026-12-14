@@ -65,12 +65,12 @@
 
         // --- STEP 1: HANDLE REGISTRATION ---
         regBtn.onclick = async () => {
-            const name = document.getElementById('regName').value;
-            const phone = document.getElementById('regPhone').value;
-            const email = document.getElementById('regEmail').value;
+            const name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
             const pass = document.getElementById('regPass').value;
 
-            if(!email || !pass || !name) {
+            if(!email || !pass || !name || !phone) {
                 alert("Please fill in all fields");
                 return;
             }
@@ -107,7 +107,7 @@
 
         // --- STEP 2: CHECK ACTIVATION STATUS ---
         checkVerifyBtn.onclick = async () => {
-            const user = auth.currentUser;
+            const user = auth.currentUser; if (!user) { statusMsg.innerText = "Your session has expired. Please log in to continue."; return; }
             
             // Critical: Force Firebase to refresh the user's data from the server
             await user.reload(); 
