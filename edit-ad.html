@@ -28,7 +28,7 @@
 <body>
 
     <div class="edit-container">
-        <h2>Edit Full Listing</h2>
+        <h2>Edit Full Listing</h2><div id="verifyBox" hidden style="background:#fff4e5;border:1px solid #f0b35e;border-radius:10px;padding:14px;margin:14px 0;line-height:1.6;font-size:.9rem;"><strong>Verify your email before saving.</strong><br><span id="verifyText">You cannot save this listing until your email address is verified.</span><br><button type="button" id="resendVerify" class="save-btn" style="width:auto;padding:10px 14px;margin-top:8px;">Resend verification email</button> <button type="button" id="checkVerify" class="save-btn" style="width:auto;padding:10px 14px;margin-top:8px;">I have verified — check again</button><p id="verifyMsg"></p></div>
         
         <label>Category</label>
         <select id="category">
@@ -52,7 +52,7 @@
         <input type="number" id="price">
 
         <label>Description</label>
-        <textarea id="desc" rows="4"></textarea>
+        <textarea id="desc" rows="4"></textarea><label>Seller phone / WhatsApp *</label><input type="tel" id="phone" inputmode="tel" autocomplete="tel" maxlength="15" required placeholder="10-digit mobile number"><p style="font-size:0.75rem;color:#666;line-height:1.6;">Required. Enter a valid 10-digit Indian mobile number (starting 6–9). It is saved privately in adPrivate and shown only to Premium buyers.</p>
 
         <label>Current Photos</label>
         <div id="currentPhotos" class="photo-preview-grid"></div>
@@ -67,7 +67,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"; import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"; import { getAuth, onAuthStateChanged, sendEmailVerification, reload } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",
@@ -79,7 +79,7 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app); const auth = getAuth(app); let currentUser = null; function compressImage(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onerror = reject; reader.onload = () => { const img = new Image(); img.onerror = reject; img.onload = () => { const scale = Math.min(1, 1000 / Math.max(img.width, img.height)); const canvas = document.createElement('canvas'); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale); canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL('image/jpeg', 0.75)); }; img.src = reader.result; }; reader.readAsDataURL(file); }); }
+        const db = getFirestore(app); const auth = getAuth(app); let currentUser = null; function normaliseIndianPhone(raw){let d=String(raw||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);else if(d.length===11&&d.startsWith('0'))d=d.slice(1);return /^[6-9]\d{9}$/.test(d)?d:'';} function showVerify(){const ok=!!(currentUser&&currentUser.emailVerified);document.getElementById('verifyBox').hidden=ok;document.getElementById('saveBtn').disabled=!ok;if(currentUser&&!ok)document.getElementById('verifyText').textContent='You cannot save this listing until '+currentUser.email+' is verified. Open the verification link we emailed you, then check again.';return ok;} document.getElementById('resendVerify').onclick=async()=>{if(!currentUser)return;try{await sendEmailVerification(currentUser);document.getElementById('verifyMsg').textContent='Verification email sent to '+currentUser.email+'. Check inbox and spam.';}catch(e){document.getElementById('verifyMsg').textContent='Could not send just now. Please wait a minute and try again.';}}; document.getElementById('checkVerify').onclick=async()=>{if(!currentUser)return;try{await reload(currentUser);}catch(e){} if(!showVerify())document.getElementById('verifyMsg').textContent='Still not verified. Open the link in the verification email first.'; else document.getElementById('verifyMsg').textContent='';}; function compressImage(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onerror = reject; reader.onload = () => { const img = new Image(); img.onerror = reject; img.onload = () => { const scale = Math.min(1, 1000 / Math.max(img.width, img.height)); const canvas = document.createElement('canvas'); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale); canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL('image/jpeg', 0.75)); }; img.src = reader.result; }; reader.readAsDataURL(file); }); }
 
         const adId = new URLSearchParams(window.location.search).get('id');
         let existingPhotos = [];
@@ -96,7 +96,7 @@
                 document.getElementById('year').value = data.year;
                 document.getElementById('km').value = data.km;
                 document.getElementById('price').value = data.price;
-                document.getElementById('desc').value = data.desc;
+                document.getElementById('desc').value = data.desc; try{const pr=await getDoc(doc(db,"adPrivate",adId));if(pr.exists())document.getElementById('phone').value=normaliseIndianPhone(pr.data().phone)||pr.data().phone||'';}catch(e){} if(!document.getElementById('phone').value&&currentUser){try{const us=await getDoc(doc(db,"users",currentUser.uid));if(us.exists())document.getElementById('phone').value=normaliseIndianPhone(us.data().phone);}catch(e){}}
                 
                 existingPhotos = data.photos || [];
                 const photoDiv = document.getElementById('currentPhotos');
@@ -127,7 +127,7 @@
             const btn = document.getElementById('saveBtn');
             const files = document.getElementById('fileInput').files; if (!currentUser || !adId) { alert('Please log in again to edit this listing.'); return; }
             
-            btn.innerText = "Processing Update...";
+            try{await reload(currentUser);}catch(e){} if(!showVerify()){alert('Please verify your email before saving this listing.');document.getElementById('verifyBox').scrollIntoView({behavior:'smooth'});return;} const phone=normaliseIndianPhone(document.getElementById('phone').value); if(!phone){alert('Please enter a valid 10-digit Indian mobile / WhatsApp number (starting 6–9).');document.getElementById('phone').focus();return;} btn.innerText = "Processing Update...";
             btn.disabled = true;
 
             try {
@@ -140,7 +140,7 @@
                     // Note: If you used Base64 on Post Ad page, use that logic here instead.
                 }
 
-                await updateDoc(doc(db, "ads", adId), {
+                const batch=writeBatch(db);batch.update(doc(db,"ads",adId),{
                     category: document.getElementById('category').value,
                     brand: document.getElementById('brand').value,
                     model: document.getElementById('model').value,
@@ -151,17 +151,17 @@
                     photos: finalPhotos.slice(0, 2), photoCount: finalPhotos.length, sellerUid: currentUser.uid
                 });
 
-                await setDoc(doc(db, "adPhotos", adId), { extraPhotos: finalPhotos.slice(2), sellerUid: currentUser.uid }); alert("Successfully Updated!");
+                batch.set(doc(db,"adPhotos",adId),{extraPhotos:finalPhotos.slice(2),sellerUid:currentUser.uid});batch.set(doc(db,"adPrivate",adId),{phone:phone,sellerEmail:currentUser.email,sellerUid:currentUser.uid});await batch.commit(); alert("Successfully Updated!");
                 window.location.href = "dashboard.html";
             } catch (e) {
                 console.error(e);
                 alert("Update failed. Make sure all fields are valid.");
                 btn.innerText = "Save All Changes";
-                btn.disabled = false;
+                btn.disabled = !(currentUser && currentUser.emailVerified);
             }
         };
 
-        onAuthStateChanged(auth, (user) => { if (!user) { window.location.href = 'login.html?next=' + encodeURIComponent('edit-ad.html?id=' + (adId || '')); return; } currentUser = user; loadAdDetails(); });
+        onAuthStateChanged(auth, async (user) => { if (!user) { window.location.href = 'login.html?next=' + encodeURIComponent('edit-ad.html?id=' + (adId || '')); return; } currentUser = user; try{await reload(user);}catch(e){} showVerify(); loadAdDetails(); });
     </script>
 </body>
 </html>
