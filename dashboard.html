@@ -36,7 +36,7 @@
 
     <nav>
         <div style="display:flex; align-items:center; gap:10px;">
-            <img src="wbc.jpg" class="logo-img">
+            <img src="logowbc.jpg" alt="Wanted CarBike logo" class="logo-img">
             <span style="font-weight:700;">WANTED CARBIKE</span>
         </div>
         <div>
@@ -96,10 +96,10 @@
             }
 
             // 2. Load Ads
-            renderAllAds(user.email);
+            renderAllAds(user.uid);
         });
 
-        async function renderAllAds(loggedInEmail) {
+        async function renderAllAds(loggedInUid) {
             const container = document.getElementById('allAdsContainer');
             const loader = document.getElementById('loader');
 
@@ -115,14 +115,14 @@
 
                 snap.forEach((adDoc) => {
                     const ad = adDoc.data();
-                    const isOwner = ad.sellerEmail === loggedInEmail;
+                    const isOwner = ad.sellerUid === loggedInUid;
                     
                     const row = document.createElement('div');
                     row.className = `ad-row ${isOwner ? 'my-ad-tag' : ''}`;
                     row.id = `row-${adDoc.id}`;
 
                     row.innerHTML = `
-                        <img src="${ad.photos ? ad.photos[0] : 'wbc.jpg'}" onerror="this.src='wbc.jpg'">
+                        <img src="${ad.photos ? ad.photos[0] : 'logowbc.jpg'}" onerror="this.src='logowbc.jpg'">
                         <div class="ad-info">
                             <h4 style="margin:0;">
                                 ${ad.brand} ${ad.model} 
@@ -151,7 +151,7 @@
         window.handleDelete = async (id) => {
             if (confirm("Delete your listing permanently? This cannot be undone.")) {
                 try {
-                    await deleteDoc(doc(db, "ads", id));
+                    await deleteDoc(doc(db, "ads", id)); try { await deleteDoc(doc(db, "adPhotos", id)); } catch (e) {} try { await deleteDoc(doc(db, "adPrivate", id)); } catch (e) {}
                     document.getElementById(`row-${id}`).remove();
                     alert("Ad removed successfully.");
                 } catch (e) {
