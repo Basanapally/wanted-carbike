@@ -134,7 +134,7 @@
                             <a href="product-details.html?id=${adDoc.id}" class="btn-view">View</a>
                             ${isOwner ? `
                                 <a href="edit-ad.html?id=${adDoc.id}" class="btn-edit">Edit</a>
-                                <button class="btn-delete" onclick="handleDelete('${adDoc.id}')">Delete</button>
+                                <span data-delete-actions="${adDoc.id}"><button type="button" class="btn-delete" onclick="handleDelete('${adDoc.id}', this)">Delete</button></span>
                             ` : ''}
                         </div>
                     `;
@@ -147,18 +147,67 @@
             }
         }
 
-        // Global Delete Function
-        window.handleDelete = async (id) => {
-            if (confirm("Delete your listing permanently? This cannot be undone.")) {
-                try {
-                    await deleteDoc(doc(db, "ads", id)); try { await deleteDoc(doc(db, "adPhotos", id)); } catch (e) {} try { await deleteDoc(doc(db, "adPrivate", id)); } catch (e) {}
-                    document.getElementById(`row-${id}`).remove();
-                    alert("Ad removed successfully.");
-                } catch (e) {
-                    alert("Error deleting ad.");
-                }
+        // Global Delete Function (in-page confirmation)
+    window.handleDelete = (id, button) => {
+        const actions = button ? button.closest('[data-delete-actions]') : null;
+        if (!actions || actions.dataset.confirming === 'true') return;
+        actions.dataset.confirming = 'true';
+        actions.textContent = '';
+
+        const prompt = document.createElement('span');
+        prompt.textContent = 'Delete permanently? ';
+        prompt.style.cssText = 'font-weight:700;color:#c62828;';
+
+        const confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.className = 'btn-delete';
+        confirmBtn.textContent = 'Confirm Delete';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn-view';
+        cancelBtn.textContent = 'Cancel';
+        cancelBtn.style.marginLeft = '6px';
+
+        const status = document.createElement('span');
+        status.setAttribute('role', 'status');
+        status.style.cssText = 'display:block;margin-top:6px;color:#c62828;font-size:13px;';
+
+        cancelBtn.onclick = () => {
+            actions.dataset.confirming = 'false';
+            actions.textContent = '';
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'btn-delete';
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.onclick = () => window.handleDelete(id, deleteBtn);
+            actions.appendChild(deleteBtn);
+            deleteBtn.focus();
+        };
+
+        confirmBtn.onclick = async () => {
+            confirmBtn.disabled = true;
+            cancelBtn.disabled = true;
+            confirmBtn.textContent = 'Deleting...';
+            status.textContent = '';
+            try {
+                await deleteDoc(doc(db, "ads", id));
+                try { await deleteDoc(doc(db, "adPhotos", id)); } catch (e) { console.warn('Could not delete adPhotos doc', e); }
+                try { await deleteDoc(doc(db, "adPrivate", id)); } catch (e) { console.warn('Could not delete adPrivate doc', e); }
+                const row = document.getElementById('row-' + id);
+                if (row) row.remove();
+            } catch (e) {
+                console.error('Error deleting ad', e);
+                status.textContent = 'Error deleting ad. Please try again.';
+                confirmBtn.disabled = false;
+                cancelBtn.disabled = false;
+                confirmBtn.textContent = 'Confirm Delete';
             }
         };
+
+        actions.append(prompt, confirmBtn, cancelBtn, status);
+        confirmBtn.focus();
+    };
 
         document.getElementById('logoutBtn').onclick = () => signOut(auth).then(() => location.href = "index.html");
     </script>
