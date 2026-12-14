@@ -151,5 +151,5 @@ async function loadVehicleData() {
 loadVehicleData();
 </script>
 
-</body>
+<div style="max-width:760px;margin:24px auto;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap;"><button onclick="navigator.share?navigator.share({title:document.title,url:location.href}):navigator.clipboard.writeText(location.href).then(()=>alert('Link copied'))" style="flex:1;padding:13px;border-radius:10px;border:1px solid #ffd700;background:#1e1e1e;color:#ffd700;font-weight:700;cursor:pointer;">Share</button><button onclick="localStorage.setItem('wcb_fav_'+new URLSearchParams(location.search).get('id'),'1');alert('Saved to favourites on this device')" style="flex:1;padding:13px;border-radius:10px;border:1px solid #4dff88;background:#1e1e1e;color:#4dff88;font-weight:700;cursor:pointer;">♥ Favourite</button><a href="https://wa.me/919701718181?text=Report%20this%20Wanted%20CarBike%20ad%3A%20" onclick="this.href+=encodeURIComponent(location.href)" target="_blank" style="flex:1;text-align:center;padding:13px;border-radius:10px;border:1px solid #ff4d4d;background:#1e1e1e;color:#ff4d4d;font-weight:700;text-decoration:none;">Report this ad</a></div></body>
 </html>
