@@ -112,7 +112,7 @@ async function loadVehicleData() {
                 <div class="gallery-container">${galleryHtml}</div>
                 <p class="swipe-hint">${currentUser ? (photos.length>1?'← Swipe to see more photos →':'') : (allPhotos.length>2?'Showing 2 of '+allPhotos.length+' photos — register free to see all photos':'')}</p>
 
-                <div class="main-content">
+                ${currentUser && !isPremium ? '<div style="padding:14px 20px 0;text-align:center;"><a href="premium-plans.html" class="btn-pay" style="background:#e63946;justify-content:center;width:100%;max-width:520px;box-sizing:border-box;font-size:1.05rem;">Contact Seller / Take Premium ₹99</a><div style="font-size:0.8rem;color:#555;margin-top:8px;">Seller phone and WhatsApp unlock with Premium for 30 days.</div></div>' : ''}<div class="main-content">
                     <div class="price-tag">₹${Number(data.price).toLocaleString('en-IN')}</div>
                     <h1 class="title">${data.brand} ${data.model}</h1>
                     
@@ -130,7 +130,7 @@ async function loadVehicleData() {
 
                     <!-- PAYMENT SECTION -->
                     <div class="lock-box">
-                        ${isPremium ? `<h3>✅ Seller Contact Unlocked</h3><p style="font-size:1.2rem;color:#ffd700;font-weight:700;">${sellerPhone||'Seller phone not given'}</p>` : currentUser ? `<h3>⭐ Seller Contact Locked</h3><p>You are registered. Take Premium <b>₹99 for 30 days</b> to see seller phone and WhatsApp.</p><a href="premium-plans.html" class="btn-pay">Take Premium ₹99</a>` : `<h3>🔐 Register Free to Contact Seller</h3><p>Browse all listings free. Register or login first, then take Premium ₹99 for 30 days to see seller contact details and all photos.</p><a href="register.html?next=${encodeURIComponent(location.pathname+location.search)}" class="btn-pay">Register Free</a><p style="margin-top:12px;"><a href="login.html?next=${encodeURIComponent(location.pathname+location.search)}" style="color:#ffd700;">Already registered? Login</a></p>`}
+                        ${isPremium ? `<h3>✅ Seller Contact Unlocked</h3><p style="font-size:1.2rem;color:#ffd700;font-weight:700;">${sellerPhone||'Seller phone not given'}</p>` : currentUser ? `<h3>⭐ Seller Contact Locked</h3><p>You are registered. Take Premium <b>₹99 for 30 days</b> to see seller phone and WhatsApp.</p><a href="premium-plans.html" class="btn-pay">Contact Seller / Take Premium ₹99</a>` : `<h3>🔐 Register Free to Contact Seller</h3><p>Browse all listings free. Register or login first, then take Premium ₹99 for 30 days to see seller contact details and all photos.</p><a href="register.html?next=${encodeURIComponent(location.pathname+location.search)}" class="btn-pay">Register Free</a><p style="margin-top:12px;"><a href="login.html?next=${encodeURIComponent(location.pathname+location.search)}" style="color:#ffd700;">Already registered? Login</a></p>`}
                     </div>
                 </div>
             `;
