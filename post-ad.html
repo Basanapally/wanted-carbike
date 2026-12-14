@@ -96,8 +96,8 @@ if(c.includes('provider-already-linked'))return 'A different mobile number is al
 if(c.includes('invalid-verification-code'))return 'That OTP is incorrect. Check the SMS and enter the 6-digit code again.';
 if(c.includes('code-expired')||c.includes('session-expired'))return 'That OTP has expired. Tap Resend OTP for a new code.';
 if(c.includes('requires-recent-login'))return 'For security, please sign out, sign in again, then verify your mobile number.';
-if(c.includes('network-request-failed'))return 'Network error. Check your connection and try again.';
-return 'Could not complete OTP verification. Please try again.';
+if(c.includes('app-not-authorized')||c.includes('missing-client-identifier'))return'OTP misconfigured for this website. Contact support. ('+c+')';if(c.includes('billing-not-enabled'))return'OTP SMS unavailable (billing not enabled). Contact support. ('+c+')';if(c.includes('network-request-failed'))return 'Network error. Check your connection and try again.';return'OTP verification failed. Please try again. ('+c+')';
+
 }
 function startResendCooldown(){
 let secs=30;const b=$('resendOtpBtn');
