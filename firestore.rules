@@ -2,31 +2,64 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function verifiedEmail() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+    function validIndianPhone(phone) {
+      return phone is string && phone.matches('^[6-9][0-9]{9}$');
+    }
+    function userData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
     function isPremium() {
-      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.premiumUntil > request.time;
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && (userData().get('isPremium', false) == true
+          || userData().get('premium', false) == true
+          || ('premiumUntil' in userData()
+            && userData().premiumUntil is timestamp
+            && userData().premiumUntil > request.time));
     }
     match /ads/{adId} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.sellerUid == request.auth.uid
-        && !('phone' in request.resource.data) && !('sellerEmail' in request.resource.data);
-      allow update, delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
+      // Only a seller with a verified email may post. The seller phone is
+      // never stored on the public ad document (see adPrivate below).
+      allow create: if verifiedEmail()
+        && request.resource.data.sellerUid == request.auth.uid
+        && !('phone' in request.resource.data)
+        && !('sellerEmail' in request.resource.data);
+      allow update: if verifiedEmail()
+        && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.sellerUid == request.auth.uid
+        && !('phone' in request.resource.data)
+        && !('sellerEmail' in request.resource.data);
+      allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
     match /adPhotos/{adId} {
       allow read: if signedIn();
-      allow create, update, delete: if signedIn() && request.resource.data.sellerUid == request.auth.uid;
+      allow create, update: if verifiedEmail()
+        && request.resource.data.sellerUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
     match /adPrivate/{adId} {
-      allow read: if signedIn() && (resource.data.sellerUid == request.auth.uid || isPremium());
-      allow create, update, delete: if signedIn() && request.resource.data.sellerUid == request.auth.uid;
+      // Seller phone/WhatsApp: readable only by the seller or a Premium user.
+      allow read: if signedIn()
+        && (resource.data.sellerUid == request.auth.uid || isPremium());
+      // A valid 10-digit Indian mobile is mandatory for every listing.
+      allow create, update: if verifiedEmail()
+        && request.resource.data.sellerUid == request.auth.uid
+        && validIndianPhone(request.resource.data.get('phone', ''));
+      allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid
-        && !('isPremium' in request.resource.data) && !('premiumUntil' in request.resource.data);
+        && !('isPremium' in request.resource.data)
+        && !('premium' in request.resource.data)
+        && !('premiumUntil' in request.resource.data);
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['fullName','phone','email']);
+          .hasOnly(['fullName', 'phone', 'email']);
     }
   }
 }
