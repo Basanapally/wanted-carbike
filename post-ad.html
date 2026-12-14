@@ -40,7 +40,7 @@ button:disabled{background:#999;cursor:not-allowed}.note{color:#666;font-size:.8
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,sendEmailVerification,reload,RecaptchaVerifier,PhoneAuthProvider,linkWithCredential,updatePhoneNumber} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,serverTimestamp,writeBatch} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,setDoc,serverTimestamp,writeBatch} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",authDomain:"wanted-carbike-62581.firebaseapp.com",projectId:"wanted-carbike-62581",storageBucket:"wanted-carbike-62581.firebasestorage.app",messagingSenderId:"537372034018",appId:"1:537372034018:web:ffb3999335b29407dbafbb"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 let user=null;
@@ -141,7 +141,7 @@ if(user.phoneNumber&&user.phoneNumber!=='+91'+otpPhone)await updatePhoneNumber(u
 else if(!user.phoneNumber)await linkWithCredential(user,credential);
 await reload(user);
 await user.getIdToken(true);
-verificationId='';otpPhone='';$('otpCode').value='';$('otpMsg').textContent='';
+try{await setDoc(doc(db,'users',user.uid),{phone:otpPhone,phoneVerified:true,verifiedPhone:'+91'+otpPhone,defaultSellerPhone:otpPhone,email:user.email},{merge:true});}catch(e){console.warn('Could not save seller contact default',e);}verificationId='';otpPhone='';$('otpCode').value='';$('otpMsg').textContent='';
 refreshOtp();
 alert('Mobile number verified successfully. You can now post your vehicle.');
 }catch(e){console.error(e);$('otpMsg').textContent=otpError(e);}
@@ -163,7 +163,7 @@ onAuthStateChanged(auth,async u=>{
 // Prefill the seller phone from the account profile when it is a valid number.
   try{
     const snap=await getDoc(doc(db,'users',u.uid));
-    const p=snap.exists()?normaliseIndianPhone(snap.data().phone):'';
+    const p=verifiedPhone()||(snap.exists()?normaliseIndianPhone(snap.data().defaultSellerPhone||snap.data().phone):'');
     if(p&&!$('phone').value)$('phone').value=p;
 refreshOtp();
   }catch(e){}
@@ -188,7 +188,7 @@ $('postBtn').onclick=async()=>{
   const phone=normaliseIndianPhone(val('phone'));
   if(!phone){alert('Please enter a valid 10-digit Indian mobile / WhatsApp number (starting 6–9).');$('phone').focus();return;}
   if(!otpVerifiedFor(phone)){alert('Please verify your mobile number with OTP before posting. Complete the reCAPTCHA and tap Send OTP.');refreshOtp();$('otpBox').scrollIntoView({behavior:'smooth'});return;}
-try{await user.getIdToken(true);}catch(e){}
+try{await user.getIdToken(true);}catch(e){}try{await setDoc(doc(db,'users',user.uid),{phone,phoneVerified:true,verifiedPhone:'+91'+phone,defaultSellerPhone:phone,email:user.email},{merge:true});}catch(e){console.warn('Could not save seller contact default',e);}
 const files=[...$('photos').files].slice(0,8);
   if(!val('brand')||!val('model')||!val('year')||!val('km')||!val('price')||!val('city')||files.length===0){alert('Please fill all required fields and add at least 1 photo.');return;}
   btn.disabled=true;btn.innerText='Posting...';
