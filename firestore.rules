@@ -8,9 +8,14 @@ service cloud.firestore {
     function validIndianPhone(phone) {
       return phone is string && phone.matches('^[6-9][0-9]{9}$');
     }
-    // Firebase Phone Auth puts the OTP-verified number in the ID token as
-    // phone_number (E.164). Posting requires that claim to be an Indian
-    // mobile, and adPrivate and the user profile (including the    // defaultSellerPhone seller contact default) must store exactly that    // verified number. Registration creates the profile only after OTP.
+    // TEMPORARY FALLBACK (SMS OTP not required): a verified email plus a
+    // valid Indian mobile is enough to register, post and edit. The mobile
+    // is stored privately (adPrivate / own profile) and is only marked
+    // phoneVerified when Firebase Phone Auth actually verified it: the
+    // ID-token phone_number claim must match. Unverified mobiles must be
+    // stored with phoneVerified == false and verifiedPhone == '' so the
+    // data never falsely claims OTP verification. Restore the strict
+    // verifiedPhoneMatches requirement everywhere when SMS OTP returns.
     function verifiedPhoneClaim() {
       return signedIn()
         && 'phone_number' in request.auth.token
@@ -22,7 +27,15 @@ service cloud.firestore {
         && validIndianPhone(data.get('phone', ''))
         && data.get('phoneVerified', false) == true
         && data.get('verifiedPhone', '') == '+91' + data.get('phone', '')
-        && request.auth.token.phone_number == data.get('verifiedPhone', '')        && data.get('defaultSellerPhone', data.get('phone', '')) == data.get('phone', '');
+        && request.auth.token.phone_number == data.get('verifiedPhone', '')
+        && data.get('defaultSellerPhone', data.get('phone', '')) == data.get('phone', '');
+    }
+    function validPhoneData(data) {
+      return validIndianPhone(data.get('phone', ''))
+        && data.get('defaultSellerPhone', data.get('phone', '')) == data.get('phone', '')
+        && ((data.get('phoneVerified', false) == false
+              && data.get('verifiedPhone', '') == '')
+            || verifiedPhoneMatches(data));
     }
     function userData() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
@@ -31,16 +44,18 @@ service cloud.firestore {
       return signedIn()
         && exists(/databases/$(database)/documents/users/$(request.auth.uid))
         && (userData().get('isPremium', false) == true
-          || userData().get('premium', false) == true
-          || ('premiumUntil' in userData()
-            && userData().premiumUntil is timestamp
-            && userData().premiumUntil > request.time));
+            || userData().get('premium', false) == true
+            || ('premiumUntil' in userData()
+                && userData().premiumUntil is timestamp
+                && userData().premiumUntil > request.time));
     }
     match /ads/{adId} {
       allow read: if true;
-      // Only a seller with a verified email and an OTP-verified phone may post.
-      // The seller phone is never stored on the public ad document (see adPrivate).
-      allow create: if verifiedEmail() && verifiedPhoneClaim()
+      // Public ad: verified email only (temporary fallback, no SMS OTP).
+      // The seller phone is never stored here (see adPrivate). Public ads
+      // carry at most 2 photos for guests; registered users read the rest
+      // from adPhotos.
+      allow create: if verifiedEmail()
         && request.resource.data.sellerUid == request.auth.uid
         && !('phone' in request.resource.data)
         && !('sellerEmail' in request.resource.data);
@@ -52,8 +67,10 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
     match /adPhotos/{adId} {
+      // Extra photos: registered (signed-in) users only, so guests see the
+      // max 2 public photos and registered users see all photos.
       allow read: if signedIn();
-      allow create: if verifiedEmail() && verifiedPhoneClaim()
+      allow create: if verifiedEmail()
         && request.resource.data.sellerUid == request.auth.uid;
       allow update: if verifiedEmail()
         && resource.data.sellerUid == request.auth.uid
@@ -61,34 +78,39 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
     match /adPrivate/{adId} {
-      // Seller phone/WhatsApp: readable only by the seller or a Premium user.
+      // Seller contact stays private: only the owner or a Premium user.
       allow read: if signedIn()
         && (resource.data.sellerUid == request.auth.uid || isPremium());
-      // A valid 10-digit Indian mobile is mandatory for every listing, and
-      // on create it must be the OTP-verified phone_number in the ID token,
-      // stored as phone + verifiedPhone (+91...) with phoneVerified true.
       allow create: if verifiedEmail()
         && request.resource.data.sellerUid == request.auth.uid
-        && verifiedPhoneMatches(request.resource.data);
-      // Updates may keep the existing number; changing it requires the new
-      // number to be OTP-verified on the account first.
+        && validPhoneData(request.resource.data);
       allow update: if verifiedEmail()
         && resource.data.sellerUid == request.auth.uid
         && request.resource.data.sellerUid == request.auth.uid
         && validIndianPhone(request.resource.data.get('phone', ''))
-        && (request.resource.data.get('phone', '') == resource.data.get('phone', '')
-          || verifiedPhoneMatches(request.resource.data));
+        && (validPhoneData(request.resource.data)
+            || (request.resource.data.get('phone', '') == resource.data.get('phone', '')
+                && request.resource.data.get('phoneVerified', false) == resource.data.get('phoneVerified', false)
+                && request.resource.data.get('verifiedPhone', '') == resource.data.get('verifiedPhone', '')));
       allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
-      allow create: if signedIn() && request.auth.uid == uid && verifiedPhoneMatches(request.resource.data)
+      // Registration creates the profile before the email is verified, so
+      // create needs sign-in plus a valid Indian mobile (temporary
+      // fallback, no SMS OTP), and must not self-grant Premium.
+      allow create: if signedIn() && request.auth.uid == uid
+        && validPhoneData(request.resource.data)
         && !('isPremium' in request.resource.data)
         && !('premium' in request.resource.data)
         && !('premiumUntil' in request.resource.data);
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['fullName', 'phone', 'phoneVerified', 'verifiedPhone', 'defaultSellerPhone', 'email']) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['phone', 'phoneVerified', 'verifiedPhone', 'defaultSellerPhone']) || verifiedPhoneMatches(request.resource.data));
+             .hasOnly(['fullName', 'phone', 'phoneVerified', 'verifiedPhone', 'defaultSellerPhone', 'email', 'createdAt', 'updatedAt'])
+        && (!request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['phone', 'phoneVerified', 'verifiedPhone', 'defaultSellerPhone'])
+            || validPhoneData(request.resource.data));
+      allow delete: if false;
     }
   }
 }
