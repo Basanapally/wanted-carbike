@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register | Wanted Car & Bike</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <title>Register | Wanted Car &amp; Bike</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&amp;display=swap" rel="stylesheet">
     <style>
         body { margin: 0; font-family: 'Poppins', sans-serif; background: #121212; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; box-sizing: border-box; }
         .card { background: #1e1e1e; padding: 40px; border-radius: 15px; width: 350px; max-width: 100%; border: 1px solid #333; text-align: center; box-sizing: border-box; }
@@ -19,299 +19,154 @@
         .msg.error { color: #ff4d4d; }
         .msg.success { color: #1a7f37; }
         .steps { font-size: 0.8rem; color: #888; margin-bottom: 6px; }
-        #regRecaptcha { display: flex; justify-content: center; margin: 12px 0 2px; }
-        header,nav,.header{background:white!important;color:#17202a!important}header *,nav *, .header *{color:#17202a!important}
+        header,nav,.header{background:white!important;color:#17202a!important}header*,nav*,.header*{color:#17202a!important}
     </style>
-    <style id="wcb-theme">body{background:#f4f6f8!important;color:#17202a!important;font-family:Poppins,Arial,sans-serif!important}main,.box,.edit-container,.container,.card,.ad-card,.spec-card,.desc-section,.desc-card{background:#fff!important;color:#17202a!important;border-color:#d9e1e8!important}input,select,textarea{background:#fff!important;color:#17202a!important;border:1px solid #cbd5e1!important}input::placeholder,textarea::placeholder{color:#64748b!important}.subtitle,.small,.desc-text,.title{color:#17202a!important}</style>
+    <style id="wcb-theme">body{background:#f4f6f8!important;color:#17202a!important;font-family:Poppins,Arial,sans-serif!important}main,.box,.edit-container,.container,.card,.ad-card,.spec-card,.desc-section{background:#fff!important;color:#17202a!important;border-color:#dfe3e8!important}input,select,textarea{background:#fff!important;color:#17202a!important;border:1px solid #cfd6de!important}input::placeholder,textarea::placeholder{color:#7a8794!important}a{color:#d92323}button,.btn,.primary{background:#d92323;color:#fff}.steps,.hint{color:#5f6b76!important}</style>
 </head>
 <body>
-
     <div class="card" id="regForm">
-        <div class="steps">Step 1 of 3 &middot; Your details</div>
+        <div class="steps">Step 1 of 2 &middot; Your details</div>
         <h2>Register</h2>
         <input type="text" id="regName" placeholder="Full Name" autocomplete="name">
         <input type="tel" id="regPhone" placeholder="Mobile Number (10 digits)" autocomplete="tel" inputmode="numeric" maxlength="13">
-        <p class="hint">We will send an OTP to this mobile number to verify it. The verified number is saved as your default seller contact number when you post an ad.</p>
+        <p class="hint">Enter a valid Indian mobile number. No SMS OTP is required right now: a verified email plus this mobile number is enough to register and post ads. The number is saved privately as your default seller contact and is shown only to Premium buyers.</p>
         <input type="email" id="regEmail" placeholder="Email" autocomplete="email">
         <input type="password" id="regPass" placeholder="Password (at least 6 characters)" autocomplete="new-password">
-        <button id="regBtn">Create Account &amp; Verify Mobile</button>
+        <input type="password" id="regPass2" placeholder="Confirm Password" autocomplete="new-password">
+        <button type="button" id="togglePass" class="secondary-btn">Show passwords</button>
+        <button id="regBtn">Create Account</button>
         <p id="regMsg" class="msg"></p>
         <p>Already a member? <a id="loginLink" href="login.html">Login</a></p>
     </div>
-
-    <div class="card hidden" id="otpStep">
-        <div class="steps">Step 2 of 3 &middot; Mobile verification</div>
-        <h2>Verify Your Mobile</h2>
-        <p style="font-size:0.9rem;">Enter the OTP sent to <b id="otpPhoneDisplay"></b>. Registration is complete only after this number is verified.</p>
-        <input type="text" id="otpName" placeholder="Full Name" autocomplete="name">
-        <input type="tel" id="otpPhone" placeholder="Mobile Number (10 digits)" autocomplete="tel" inputmode="numeric" maxlength="13">
-        <div id="regRecaptcha"></div>
-        <button id="sendOtpBtn" disabled>Send OTP</button>
-        <div id="otpCodeRow" class="hidden">
-            <input type="text" id="otpCode" placeholder="Enter 6-digit OTP" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
-            <button id="verifyOtpBtn">Verify OTP &amp; Finish Registration</button>
-        </div>
-        <p id="otpMsg" class="msg"></p>
-        <p style="font-size:0.8rem;color:#aaa;">Wrong number? Correct it above, complete the captcha again and tap Resend OTP.</p>
-    </div>
-
     <div class="card hidden" id="verifyStep">
-        <div class="steps">Step 3 of 3 &middot; Email activation</div>
+        <div class="steps">Step 2 of 2 &middot; Email activation</div>
         <h2>Activate Account</h2>
-        <p id="mobileVerifiedNote" style="color:#1a7f37;font-weight:600;"></p>
+        <p id="mobileSavedNote" style="color:#1a7f37;font-weight:600;"></p>
         <p>A verification link was sent to:<br><b id="displayEmail"></b></p>
-        <p style="font-size: 0.8rem; color: #aaa;">Click the link in your email, then click the button below to start using your account.</p>
-        <button id="checkVerifyBtn">I've Clicked the Link</button>
-        <button id="resendBtn" class="secondary-btn">Didn't get email? Resend link</button>
-        <p id="statusMsg" class="msg"></p>
+        <p style="font-size:0.85rem;color:#888;">Click the link in that email (check spam/junk too), then come back and continue. Verified email plus your valid mobile number completes registration &mdash; no SMS OTP is needed.</p>
+        <button id="checkVerifiedBtn">I Have Verified My Email</button>
+        <button id="resendBtn" class="secondary-btn">Resend verification email</button>
+        <p id="verifyMsg" class="msg"></p>
+        <p><a id="loginLink2" href="login.html">Go to Login</a></p>
     </div>
-
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, createUserWithEmailAndPassword, sendEmailVerification, onAuthStateChanged, PhoneAuthProvider, RecaptchaVerifier, linkWithCredential, updatePhoneNumber } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",
-            authDomain: "wanted-carbike-62581.firebaseapp.com",
-            projectId: "wanted-carbike-62581",
-            storageBucket: "wanted-carbike-62581.firebasestorage.app",
-            messagingSenderId: "537372034018",
-            appId: "1:537372034018:web:ffb3999335b29407dbafbb"
-        };
-
+        import { getAuth, createUserWithEmailAndPassword, sendEmailVerification, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        const firebaseConfig = { apiKey: "AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk", authDomain: "wanted-carbike-62581.firebaseapp.com", projectId: "wanted-carbike-62581", storageBucket: "wanted-carbike-62581.firebasestorage.app", messagingSenderId: "537372034018", appId: "1:537372034018:web:ffb3999335b29407dbafbb" };
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        const rawNext = new URLSearchParams(location.search).get('next');
-        const safeNext = (rawNext && !/^(https?:)?\/\//i.test(rawNext) && !rawNext.includes('\\')) ? rawNext : 'dashboard.html';
-        const $ = id => document.getElementById(id);
-        const PENDING_KEY = 'wcbPendingRegistration';
-
-        if (rawNext) $('loginLink').href = 'login.html?next=' + encodeURIComponent(safeNext);
-
-        let recaptchaVerifier = null;
-        let verificationId = null;
-        let otpSentFor = '';
-        let finishing = false;
-
-        function normaliseIndianPhone(value) {
-            let digits = String(value || '').replace(/\D/g, '');
-            if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
-            if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-            return /^[6-9]\d{9}$/.test(digits) ? digits : '';
+        const $ = (id) => document.getElementById(id);
+        // TEMPORARY FALLBACK: SMS OTP is not required for registration.
+        // A verified email plus a valid Indian mobile number is enough.
+        // The mobile is stored privately with phoneVerified=false unless
+        // Firebase Phone Auth has actually verified that exact number, so
+        // the data never falsely claims OTP verification. When SMS OTP
+        // returns, restore the OTP step and the strict firestore.rules.
+        function normalizeIndianPhone(v) { let d = String(v || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return /^[6-9]\d{9}$/.test(d) ? d : ''; }
+        function safeNext() { const next = new URLSearchParams(location.search).get('next') || ''; return /^[A-Za-z0-9._-]+\.html(\?[A-Za-z0-9._~!$&'()*+,;=:@%/?-]*)?$/.test(next) ? next : 'dashboard.html'; }
+        $('loginLink').href = 'login.html?next=' + encodeURIComponent(safeNext());
+        $('loginLink2').href = 'login.html?next=' + encodeURIComponent(safeNext());
+        function setMsg(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+        function pending() { try { return JSON.parse(localStorage.getItem('wcbPendingReg') || 'null'); } catch (e) { return null; } }
+        function savePending(p) { try { localStorage.setItem('wcbPendingReg', JSON.stringify(p)); } catch (e) {} }
+        function clearPending() { try { localStorage.removeItem('wcbPendingReg'); } catch (e) {} }
+        function otpVerifiedPhone(user, phone) { return user && user.phoneNumber === '+91' + phone; }
+        async function saveProfile(user, p) {
+            const verified = otpVerifiedPhone(user, p.phone);
+            await setDoc(doc(db, 'users', user.uid), {
+                fullName: p.fullName, phone: p.phone,
+                phoneVerified: verified, verifiedPhone: verified ? '+91' + p.phone : '',
+                defaultSellerPhone: p.phone, email: user.email || p.email,
+                updatedAt: serverTimestamp()
+            }, { merge: true });
         }
-
-        function setMsg(id, text, ok) {
-            const el = $(id);
-            el.textContent = text || '';
-            el.className = 'msg ' + (ok ? 'success' : 'error');
+        function showVerifyStep(p) {
+            $('regForm').classList.add('hidden');
+            $('verifyStep').classList.remove('hidden');
+            $('displayEmail').textContent = p.email;
+            $('mobileSavedNote').textContent = 'Mobile +' + '91 ' + p.phone + ' saved as your private seller contact.';
         }
-
-        function phoneErrorMessage(error) {
-            const code = error && error.code ? error.code : '';
-            if (code === 'auth/invalid-verification-code') return 'Incorrect OTP. Please check the code and try again.';
-            if (code === 'auth/code-expired' || code === 'auth/session-expired') return 'This OTP has expired. Complete the captcha and tap Resend OTP.';
-            if (code === 'auth/credential-already-in-use' || code === 'auth/account-exists-with-different-credential') return 'This mobile number is already linked to another account. Enter a different number above and send a new OTP.';
-            if (code === 'auth/too-many-requests' || code === 'auth/quota-exceeded') return 'Too many OTP attempts. Please wait a while and try again.';
-            if (code === 'auth/captcha-check-failed') return 'Captcha check failed. Please complete the captcha again.';
-            if (code === 'auth/invalid-phone-number') return 'Please enter a valid 10-digit Indian mobile number.';
-            if (code === 'auth/requires-recent-login') return 'For security, please log in again and then verify your mobile number.';
-            return (error && error.message) ? error.message : 'Something went wrong. Please try again.';
+        async function finishRegistration(user, p, sendEmail) {
+            try { await updateProfile(user, { displayName: p.fullName }); } catch (e) {}
+            await saveProfile(user, p);
+            if (sendEmail && !user.emailVerified) { await sendEmailVerification(user); }
+            if (user.emailVerified) { clearPending(); location.href = safeNext(); return; }
+            showVerifyStep(p);
         }
-
-        function showOnly(id) {
-            ['regForm', 'otpStep', 'verifyStep'].forEach(x => $(x).classList.toggle('hidden', x !== id));
-        }
-
-        function setupRecaptcha() {
-            if (recaptchaVerifier) {
-                try { recaptchaVerifier.clear(); } catch (e) { /* already cleared */ }
-                recaptchaVerifier = null;
-            }
-            $('regRecaptcha').innerHTML = '';
-            $('sendOtpBtn').disabled = true;
-            recaptchaVerifier = new RecaptchaVerifier(auth, 'regRecaptcha', {
-                size: 'normal',
-                callback: () => { $('sendOtpBtn').disabled = false; },
-                'expired-callback': () => {
-                    $('sendOtpBtn').disabled = true;
-                    setMsg('otpMsg', 'Captcha expired. Please complete it again to send the OTP.');
+        $('togglePass').addEventListener('click', () => {
+            const show = $('regPass').type === 'password';
+            $('regPass').type = show ? 'text' : 'password';
+            $('regPass2').type = show ? 'text' : 'password';
+            $('togglePass').textContent = show ? 'Hide passwords' : 'Show passwords';
+        });
+        $('regBtn').addEventListener('click', async () => {
+            const fullName = $('regName').value.trim().replace(/\s+/g, ' ');
+            const phone = normalizeIndianPhone($('regPhone').value);
+            const email = $('regEmail').value.trim().toLowerCase();
+            const pass = $('regPass').value;
+            const pass2 = $('regPass2').value;
+            const msg = $('regMsg');
+            if (fullName.length < 3) { setMsg(msg, 'Please enter your full name.', 'error'); return; }
+            if (!phone) { setMsg(msg, 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.', 'error'); return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg(msg, 'Please enter a valid email address.', 'error'); return; }
+            if (pass.length < 6) { setMsg(msg, 'Password must be at least 6 characters.', 'error'); return; }
+            if (pass !== pass2) { setMsg(msg, 'Passwords do not match.', 'error'); return; }
+            const p = { fullName, phone, email };
+            savePending(p);
+            $('regBtn').disabled = true;
+            setMsg(msg, 'Creating your account...', '');
+            try {
+                let user = auth.currentUser;
+                if (!user || (user.email || '').toLowerCase() !== email) {
+                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                    user = cred.user;
                 }
-            });
-            recaptchaVerifier.render().catch(() => {
-                setMsg('otpMsg', 'Captcha could not load. Please refresh the page and try again.');
-            });
-        }
-
-        function showOtpStep(name, phone, message) {
-            $('otpName').value = name || '';
-            $('otpPhone').value = phone || '';
-            $('otpPhoneDisplay').textContent = phone ? '+91 ' + phone : 'your mobile';
-            showOnly('otpStep');
-            setupRecaptcha();
-            if (message) setMsg('otpMsg', message, true);
-        }
-
-        async function finishRegistration(phone) {
-            if (finishing) return;
-            finishing = true;
+                await finishRegistration(user, p, true);
+            } catch (err) {
+                console.error(err);
+                if (err && err.code === 'auth/email-already-in-use') {
+                    setMsg(msg, 'This email is already registered. Please login; if your email is not verified yet, use Resend verification on the login page. Your valid mobile number can then be saved when you post an ad.', 'error');
+                } else if (err && err.code === 'auth/weak-password') {
+                    setMsg(msg, 'Password is too weak. Use at least 6 characters.', 'error');
+                } else if (err && err.code === 'auth/invalid-email') {
+                    setMsg(msg, 'Please enter a valid email address.', 'error');
+                } else {
+                    setMsg(msg, 'Registration failed: ' + ((err && err.message) || err), 'error');
+                }
+            } finally { $('regBtn').disabled = false; }
+        });
+        $('resendBtn').addEventListener('click', async () => {
             const user = auth.currentUser;
-            const name = $('otpName').value.trim();
+            if (!user) { setMsg($('verifyMsg'), 'Please login first, then resend the verification email.', 'error'); return; }
+            $('resendBtn').disabled = true;
+            try { await sendEmailVerification(user); setMsg($('verifyMsg'), 'Verification email sent again. Check inbox and spam/junk.', 'success'); }
+            catch (err) { setMsg($('verifyMsg'), 'Could not resend: ' + ((err && err.message) || err), 'error'); }
+            finally { $('resendBtn').disabled = false; }
+        });
+        $('checkVerifiedBtn').addEventListener('click', async () => {
+            const user = auth.currentUser;
+            if (!user) { location.href = 'login.html?next=' + encodeURIComponent(safeNext()); return; }
+            $('checkVerifiedBtn').disabled = true;
             try {
                 await user.reload();
-                await user.getIdToken(true);
-                const ref = doc(db, 'users', user.uid);
-                const existing = await getDoc(ref);
-                const profile = {
-                    fullName: name || (existing.exists() ? (existing.data().fullName || '') : ''),
-                    phone: phone,
-                    phoneVerified: true,
-                    verifiedPhone: '+91' + phone,
-                    defaultSellerPhone: phone,
-                    email: user.email
-                };
-                if (!existing.exists()) profile.createdAt = serverTimestamp();
-                await setDoc(ref, profile, { merge: true });
-                localStorage.removeItem(PENDING_KEY);
-                if (!user.emailVerified) await sendEmailVerification(user);
-                $('displayEmail').textContent = user.email;
-                $('mobileVerifiedNote').textContent = '\u2713 Mobile +91 ' + phone + ' verified and saved as your default seller contact number.';
-                showOnly('verifyStep');
-            } catch (error) {
-                setMsg('otpMsg', 'Your mobile is verified, but saving your profile failed: ' + phoneErrorMessage(error) + ' Tap Verify again to retry.');
-                $('otpCodeRow').classList.remove('hidden');
-            } finally {
-                finishing = false;
-            }
-        }
-
-        $('regBtn').onclick = async () => {
-            const name = $('regName').value.trim();
-            const phone = normaliseIndianPhone($('regPhone').value);
-            const email = $('regEmail').value.trim();
-            const pass = $('regPass').value;
-            if (!name) return setMsg('regMsg', 'Please enter your full name.');
-            if (!phone) return setMsg('regMsg', 'Please enter a valid 10-digit Indian mobile number.');
-            if (!email) return setMsg('regMsg', 'Please enter your email.');
-            if (pass.length < 6) return setMsg('regMsg', 'Password must be at least 6 characters.');
-            $('regBtn').disabled = true;
-            $('regBtn').textContent = 'Creating Account...';
-            try {
-                const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                localStorage.setItem(PENDING_KEY, JSON.stringify({ name: name, phone: phone, email: cred.user.email }));
-                showOtpStep(name, phone, 'Account created. Complete the captcha and tap Send OTP to verify your mobile number.');
-            } catch (error) {
-                const code = error && error.code ? error.code : '';
-                if (code === 'auth/email-already-in-use') setMsg('regMsg', 'This email is already registered. Please login; if your mobile is not verified yet, you will be asked to verify it with an OTP before posting an ad.');
-                else if (code === 'auth/invalid-email') setMsg('regMsg', 'Please enter a valid email address.');
-                else if (code === 'auth/weak-password') setMsg('regMsg', 'Password is too weak. Use at least 6 characters.');
-                else setMsg('regMsg', phoneErrorMessage(error));
-            } finally {
-                $('regBtn').disabled = false;
-                $('regBtn').textContent = 'Create Account & Verify Mobile';
-            }
-        };
-
-        $('otpPhone').addEventListener('input', () => {
-            const phone = normaliseIndianPhone($('otpPhone').value);
-            $('otpPhoneDisplay').textContent = phone ? '+91 ' + phone : 'your mobile';
-            if (phone !== otpSentFor) {
-                verificationId = null;
-                $('otpCodeRow').classList.add('hidden');
-                $('sendOtpBtn').textContent = 'Send OTP';
-            }
+                if (user.emailVerified) {
+                    const p = pending();
+                    if (p && normalizeIndianPhone(p.phone)) { try { await saveProfile(user, p); } catch (e) { console.warn(e); } }
+                    clearPending();
+                    location.href = safeNext();
+                } else {
+                    setMsg($('verifyMsg'), 'Email is not verified yet. Open the verification link in your email, then try again.', 'error');
+                }
+            } catch (err) { setMsg($('verifyMsg'), 'Could not check verification: ' + ((err && err.message) || err), 'error'); }
+            finally { $('checkVerifiedBtn').disabled = false; }
         });
-
-        $('sendOtpBtn').onclick = async () => {
-            const user = auth.currentUser;
-            const phone = normaliseIndianPhone($('otpPhone').value);
-            if (!user) return setMsg('otpMsg', 'Your session has expired. Please login and verify your mobile before posting an ad.');
-            if (!$('otpName').value.trim()) return setMsg('otpMsg', 'Please enter your full name.');
-            if (!phone) return setMsg('otpMsg', 'Please enter a valid 10-digit Indian mobile number.');
-            if (normaliseIndianPhone(user.phoneNumber) === phone) {
-                setMsg('otpMsg', 'This number is already verified. Finishing registration...', true);
-                return finishRegistration(phone);
-            }
-            $('sendOtpBtn').disabled = true;
-            $('sendOtpBtn').textContent = 'Sending OTP...';
-            try {
-                const provider = new PhoneAuthProvider(auth);
-                verificationId = await provider.verifyPhoneNumber('+91' + phone, recaptchaVerifier);
-                otpSentFor = phone;
-                localStorage.setItem(PENDING_KEY, JSON.stringify({ name: $('otpName').value.trim(), phone: phone, email: user.email }));
-                $('otpCodeRow').classList.remove('hidden');
-                $('otpCode').value = '';
-                $('otpCode').focus();
-                setMsg('otpMsg', 'OTP sent to +91 ' + phone + '. Enter it below to finish registration.', true);
-                $('sendOtpBtn').textContent = 'Resend OTP';
-                setupRecaptcha();
-            } catch (error) {
-                setMsg('otpMsg', phoneErrorMessage(error));
-                $('sendOtpBtn').textContent = verificationId ? 'Resend OTP' : 'Send OTP';
-                setupRecaptcha();
-            }
-        };
-
-        $('verifyOtpBtn').onclick = async () => {
-            const user = auth.currentUser;
-            const phone = normaliseIndianPhone($('otpPhone').value);
-            const code = $('otpCode').value.trim();
-            if (!user) return setMsg('otpMsg', 'Your session has expired. Please login and verify your mobile before posting an ad.');
-            if (normaliseIndianPhone(user.phoneNumber) === phone && phone) return finishRegistration(phone);
-            if (!verificationId || phone !== otpSentFor) return setMsg('otpMsg', 'Please send an OTP to this number first.');
-            if (!/^\d{6}$/.test(code)) return setMsg('otpMsg', 'Please enter the 6-digit OTP.');
-            $('verifyOtpBtn').disabled = true;
-            $('verifyOtpBtn').textContent = 'Verifying...';
-            try {
-                const credential = PhoneAuthProvider.credential(verificationId, code);
-                if (user.phoneNumber) await updatePhoneNumber(user, credential);
-                else await linkWithCredential(user, credential);
-                verificationId = null;
-                setMsg('otpMsg', 'Mobile verified. Saving it as your default seller contact number...', true);
-                await finishRegistration(phone);
-            } catch (error) {
-                setMsg('otpMsg', phoneErrorMessage(error));
-            } finally {
-                $('verifyOtpBtn').disabled = false;
-                $('verifyOtpBtn').textContent = 'Verify OTP & Finish Registration';
-            }
-        };
-
-        $('checkVerifyBtn').onclick = async () => {
-            const user = auth.currentUser;
-            if (!user) return setMsg('statusMsg', 'Session expired. Please login.');
-            await user.reload();
-            if (user.emailVerified) window.location.href = safeNext;
-            else setMsg('statusMsg', 'Email not verified yet. Please click the link in your inbox (check spam too).');
-        };
-
-        $('resendBtn').onclick = async () => {
-            const user = auth.currentUser;
-            if (!user) return setMsg('statusMsg', 'Session expired. Please login.');
-            try {
-                await sendEmailVerification(user);
-                setMsg('statusMsg', 'New verification link sent!', true);
-            } catch (error) {
-                setMsg('statusMsg', phoneErrorMessage(error));
-            }
-        };
-
-        onAuthStateChanged(auth, user => {
-            if (!user) return;
-            let pending = null;
-            try { pending = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null'); } catch (e) { pending = null; }
-            if (!pending || pending.email !== user.email) return;
-            const verified = normaliseIndianPhone(user.phoneNumber);
-            if (verified && verified === pending.phone) {
-                $('otpName').value = pending.name || '';
-                $('otpPhone').value = pending.phone;
-                showOnly('otpStep');
-                setMsg('otpMsg', 'Mobile already verified. Finishing registration...', true);
-                finishRegistration(pending.phone);
-            } else if (!verified && $('regForm').classList.contains('hidden') === false && !$('regEmail').value) {
-                showOtpStep(pending.name, pending.phone, 'Welcome back. Verify your mobile number with an OTP to finish registration.');
-            }
+        onAuthStateChanged(auth, (user) => {
+            const p = pending();
+            if (!user || !p || (user.email || '').toLowerCase() !== String(p.email || '').toLowerCase()) return;
+            if (user.emailVerified) { clearPending(); location.href = safeNext(); return; }
+            if (normalizeIndianPhone(p.phone)) showVerifyStep(p);
         });
     </script>
 </body>
