@@ -25,7 +25,7 @@
         <input type="email" id="regEmail" placeholder="Email">
         <input type="password" id="regPass" placeholder="Password">
         <button id="regBtn">Create Account</button>
-        <p>Already a member? <a href="login.html">Login</a></p>
+        <p>Already a member? <a id="loginLink" href="login.html">Login</a></p>
     </div>
 
     <div class="card hidden" id="verifyStep">
@@ -55,7 +55,7 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
+        const auth = getAuth(app); const rawNext=new URLSearchParams(location.search).get('next'); const safeNext=(rawNext&&/^\/?[A-Za-z0-9._-]+\.html(\?[^#]*)?$/.test(rawNext))?rawNext.replace(/^\//,''):null; const loginLink=document.getElementById('loginLink'); if(loginLink&&safeNext)loginLink.href='login.html?next='+encodeURIComponent(safeNext);
         const db = getFirestore(app);
 
         const regBtn = document.getElementById('regBtn');
@@ -114,7 +114,7 @@
 
             if (user.emailVerified) {
                 alert("Account activated! Redirecting to home...");
-                window.location.href = "index.html"; 
+                window.location.href = safeNext || "index.html"; 
             } else {
                 statusMsg.innerText = "We still don't see the activation. Make sure you clicked the link!";
             }
