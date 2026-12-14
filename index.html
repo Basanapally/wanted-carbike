@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Wanted CarBike | Home</title>
+<title>Wanted CarBike | Buy & Sell Used Cars and Bikes</title>
+<meta name="description" content="Buy and sell used cars and bikes on Wanted CarBike. Premium ₹99 for 30 days unlocks seller contact details.">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root { --primary: #ff4d4d; --dark: #121212; --glass: rgba(0,0,0,0.85); --gold: #ffd700; }
@@ -74,7 +75,7 @@ nav { position: fixed; top:0; width:100%; height:70px; display:flex; justify-con
 </nav>
 
 <div class="hero">
-    <h1>Find Your Perfect Ride</h1>
+    <h1>Buy & Sell Used Cars and Bikes</h1><p style="max-width:650px;color:#ddd;margin:0 16px 18px;">Browse genuine listings, unlock seller contacts with Premium at ₹99 for 30 days, or sell your vehicle today.</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:18px;"><a href="dashboard.html" style="background:#ff4d4d;color:white;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;">Sell Your Vehicle</a><a href="premium-plans.html" style="background:#ffd700;color:#121212;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;">Premium ₹99 / 30 Days</a></div>
     <div class="category-container">
         <a href="cars.html" class="cat-card"><span>CARS</span></a>
         <a href="bikes.html" class="cat-card"><span>BIKES</span></a>
@@ -91,7 +92,7 @@ nav { position: fixed; top:0; width:100%; height:70px; display:flex; justify-con
     <div>
         <span id="closePremium">✖</span>
         <h2 style="color:var(--primary);">Unlock Premium</h2>
-        <p style="color:#aaa;">Get direct access to sellers and post unlimited ads today.</p>
+        <p style="color:#aaa;">Premium is <b style="color:#ffd700;">₹99 for 30 days</b>. Get direct access to seller phone/WhatsApp details and post ads during your premium period.</p>
         <div style="background:white; padding:15px; border-radius:15px; display:inline-block; margin:20px 0;">
             <img src="QR.jpeg" alt="Payment QR" style="width:200px; height:200px; display:block;">
         </div>
@@ -165,7 +166,7 @@ async function fetchAds() {
                 <div class="ad-card">
                     <img src="${img}" class="ad-img" alt="Vehicle">
                     <div class="ad-info">
-                        <div class="ad-price">RS ${data.price}</div>
+                        <div class="ad-price">₹${Number(data.price).toLocaleString('en-IN')}</div>
                         <div class="ad-title">${data.brand} ${data.model}</div>
                         <div class="view-details-tag">
                             <span>Click for Info</span>
@@ -203,5 +204,11 @@ s0.parentNode.insertBefore(s1,s0);
 })();
 </script>
 <!--End of Tawk.to Script-->
+<footer style="background:#0b0b0b;border-top:1px solid rgba(255,255,255,.12);padding:28px 18px;text-align:center;color:#aaa;font-size:.85rem;line-height:2;">
+<div><b style="color:white;">Wanted CarBike</b> — Buy & sell used cars and bikes.</div>
+<div><a href="cars.html" style="color:#ffd700;text-decoration:none;">Cars</a> · <a href="bikes.html" style="color:#ffd700;text-decoration:none;">Bikes</a> · <a href="dashboard.html" style="color:#ffd700;text-decoration:none;">Sell Your Vehicle</a> · <a href="premium-plans.html" style="color:#ffd700;text-decoration:none;">Premium ₹99 / 30 Days</a></div>
+<div><a href="about.html" style="color:#ddd;text-decoration:none;">About</a> · <a href="contact.html" style="color:#ddd;text-decoration:none;">Contact</a> · <a href="safety.html" style="color:#ddd;text-decoration:none;">Safety Tips</a> · <a href="privacy.html" style="color:#ddd;text-decoration:none;">Privacy</a> · <a href="terms.html" style="color:#ddd;text-decoration:none;">Terms</a></div>
+<div>Support WhatsApp: <a href="https://wa.me/919701718181" style="color:#25d366;text-decoration:none;">+91 97017 18181</a></div>
+</footer>
 </body>
 </html>

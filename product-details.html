@@ -104,7 +104,7 @@ async function loadVehicleData() {
                 <p class="swipe-hint">${photos.length > 1 ? '← Swipe to see more photos →' : ''}</p>
 
                 <div class="main-content">
-                    <div class="price-tag">RS ${data.price}</div>
+                    <div class="price-tag">₹${Number(data.price).toLocaleString('en-IN')}</div>
                     <h1 class="title">${data.brand} ${data.model}</h1>
                     
                     <div class="specs-grid">
@@ -122,7 +122,7 @@ async function loadVehicleData() {
                     <!-- PAYMENT SECTION -->
                     <div class="lock-box">
                         <h3>⭐ Seller Details Locked</h3>
-                        <p>To see the phone number and WhatsApp of this seller, you must be a premium member.</p>
+                        <p>To see the phone number and WhatsApp of this seller, you must be a premium member. Premium is ₹99 for 30 days.</p>
 
                         <p style="margin: 10px 0; font-size:0.85rem; color:#ffd700;">STEP 1: Scan QR to Pay</p>
                         <div class="qr-section">
