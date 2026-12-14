@@ -10,7 +10,7 @@ service cloud.firestore {
     }
     // Firebase Phone Auth puts the OTP-verified number in the ID token as
     // phone_number (E.164). Posting requires that claim to be an Indian
-    // mobile, and adPrivate must store exactly that verified number.
+    // mobile, and adPrivate and the user profile (including the    // defaultSellerPhone seller contact default) must store exactly that    // verified number. Registration creates the profile only after OTP.
     function verifiedPhoneClaim() {
       return signedIn()
         && 'phone_number' in request.auth.token
@@ -22,7 +22,7 @@ service cloud.firestore {
         && validIndianPhone(data.get('phone', ''))
         && data.get('phoneVerified', false) == true
         && data.get('verifiedPhone', '') == '+91' + data.get('phone', '')
-        && request.auth.token.phone_number == data.get('verifiedPhone', '');
+        && request.auth.token.phone_number == data.get('verifiedPhone', '')        && data.get('defaultSellerPhone', data.get('phone', '')) == data.get('phone', '');
     }
     function userData() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
@@ -82,13 +82,13 @@ service cloud.firestore {
     }
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
-      allow create: if signedIn() && request.auth.uid == uid
+      allow create: if signedIn() && request.auth.uid == uid && verifiedPhoneMatches(request.resource.data)
         && !('isPremium' in request.resource.data)
         && !('premium' in request.resource.data)
         && !('premiumUntil' in request.resource.data);
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['fullName', 'phone', 'email']);
+          .hasOnly(['fullName', 'phone', 'phoneVerified', 'verifiedPhone', 'defaultSellerPhone', 'email']) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['phone', 'phoneVerified', 'verifiedPhone', 'defaultSellerPhone']) || verifiedPhoneMatches(request.resource.data));
     }
   }
 }
