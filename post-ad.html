@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sell Your Vehicle | Wanted CarBike</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{background:#f4f6f8;color:#17202a;font-family:Poppins,Arial,sans-serif;padding:20px}
-.box{max-width:640px;margin:0 auto;background:#fff;padding:28px;border:1px solid #d8d7e3;border-radius:16px;box-sizing:border-box}
+.box{max-width:640px;margin:0 auto;background:#fff;padding:28px;border:1px solid #d8d7e3;border-radius:16px}
 h1{color:#17202a}label{display:block;margin:15px 0 5px;font-size:.85rem;color:#555}
 input,select,textarea{width:100%;padding:12px;background:#fff;border:1px solid #d8d7e3;color:#17202a;border-radius:8px;box-sizing:border-box;font-family:inherit}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
-button{background:#063946;color:#fff;border:0;width:100%;padding:15px;margin-top:24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit}
-button:disabled{background:#999;cursor:not-allowed}.note{color:#666;font-size:.8rem;line-height:1.6}a{color:#0b4f6c}
+button{background:#063946;color:#fff;border:0;width:100%;padding:15px;margin-top:24px;border-radius:8px;font-weight:700;cursor:pointer}
+button:disabled{background:#999;cursor:not-allowed}.note{color:#666;font-size:.8rem;line-height:1.6}
 .verify-box{background:#fff4e5;border:1px solid #f0b35e;border-radius:10px;padding:14px;margin:14px 0;line-height:1.6;font-size:.9rem}
 .verify-box button{width:auto;padding:10px 14px;margin:8px 8px 0 0}
 </style></head><body><div class="box">
@@ -24,186 +24,126 @@ button:disabled{background:#999;cursor:not-allowed}.note{color:#666;font-size:.8
 </div>
 <label>Category *</label><select id="category"><option>Car</option><option>Bike</option></select>
 <div class="grid"><div><label>Brand *</label><input id="brand" placeholder="e.g. Tata / Honda"></div><div><label>Model *</label><input id="model" placeholder="e.g. Nexon / Activa"></div></div>
-<div class="grid"><div><label>Year *</label><input id="year" type="number" min="1990" max="2027" placeholder="2020"></div><div><label>Kilometres driven *</label><input id="km" type="number" min="0" placeholder="20000"></div></div>
+<div class="grid"><div><label>Year *</label><input id="year" type="number" min="1990" max="2027" placeholder="2020"></div><div><label>Kilometres driven *</label><input id="km" type="number" min="0" placeholder="45000"></div></div>
 <div class="grid"><div><label>Price (₹) *</label><input id="price" type="number" min="1" placeholder="520000"></div><div><label>City / Area *</label><input id="city" placeholder="e.g. Hanamkonda, Telangana"></div></div>
-<div class="grid"><div><label>Fuel</label><select id="fuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option><option>Hybrid</option></select></div><div><label>Transmission</label><select id="transmission"><option>Manual</option><option>Automatic</option><option>Scooter / CVT</option></select></div></div>
+<div class="grid"><div><label>Fuel</label><select id="fuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option><option>Hybrid</option></select></div><div><label>Transmission</label><select id="trans"><option>Manual</option><option>Automatic</option></select></div></div>
 <div class="grid"><div><label>Owner</label><select id="owner"><option>1st Owner</option><option>2nd Owner</option><option>3rd Owner</option><option>4th Owner or more</option></select></div><div><label>Insurance</label><select id="insurance"><option>Valid</option><option>Expired</option><option>Not sure</option></select></div></div>
 <label>Seller phone / WhatsApp *</label>
 <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" required placeholder="10-digit mobile number">
-<p class="note">Required. Enter a valid 10-digit Indian mobile number (starting 6–9). It is saved privately and shown only to Premium buyers, never on the public listing. Your OTP-verified mobile is prefilled as your seller contact default. If you use a different number, you must verify it with an OTP below before posting, and it will become your new default.</p><div id="otpBox" class="verify-box"><strong>Verify your mobile number with OTP *</strong><br><span id="otpStatus">Complete the reCAPTCHA, then tap Send OTP. We will SMS a 6-digit code to the number above. You cannot post until this number is verified.</span><div id="recaptcha" style="margin-top:12px"></div><button type="button" id="sendOtpBtn">Send OTP</button><div id="otpEntry" hidden><label for="otpCode">Enter the 6-digit OTP</label><input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit OTP"><button type="button" id="verifyOtpBtn">Verify OTP</button><button type="button" id="resendOtpBtn">Resend OTP</button></div><p id="otpMsg" class="note" role="status" aria-live="polite"></p></div>
-<label>Description</label><textarea id="desc" rows="4" placeholder="Condition, service history, tyres, battery, reason for selling, documents clear or loan status"></textarea>
+<p class="note">Required. Enter a valid 10-digit Indian mobile number (starting 6–9). No SMS OTP is required right now: a verified email plus this valid mobile number is enough to post. It is saved privately and shown only to Premium buyers, never on the public listing. Your saved default seller number is prefilled when available.</p>
+<p class="note" id="phoneStatus" style="font-weight:600"></p>
+<label>Description</label><textarea id="desc" rows="4" placeholder="Condition, service history, tyres, battery, reason for selling, documents clear or loan..." ></textarea>
 <label>Photos * (add at least 1, best 4–8 real photos)</label><input id="photos" type="file" multiple accept="image/*">
-<p class="note">Front, back, side, interior/dashboard and odometer photos help buyers trust your ad.</p>
+<p class="note">Front, back, side, interior/dashboard and odometer photos help buyers trust your ad. Guests can view up to 2 photos. Registered users can view all photos.</p>
 <button id="postBtn">Post My Vehicle</button>
-<p class="note" style="text-align:center"><a href="dashboard.html">Back to Dashboard</a> · <a href="safety.html">Safety Tips</a></p>
+<p class="note" style="text-align:center"><a href="dashboard.html">Back to Dashboard</a> · <a href="safety.html">Safety tips</a></p>
 </div>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,sendEmailVerification,reload,RecaptchaVerifier,PhoneAuthProvider,linkWithCredential,updatePhoneNumber} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,setDoc,serverTimestamp,writeBatch} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",authDomain:"wanted-carbike-62581.firebaseapp.com",projectId:"wanted-carbike-62581",storageBucket:"wanted-carbike-62581.firebasestorage.app",messagingSenderId:"537372034018",appId:"1:537372034018:web:ffb3999335b29407dbafbb"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let user=null;
-let verificationId='',otpPhone='',recaptchaVerifier=null,resendTimer=null;
-const $=id=>document.getElementById(id);
-const val=id=>$(id).value.trim();
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, sendEmailVerification, reload } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk", authDomain: "wanted-carbike-62581.firebaseapp.com", projectId: "wanted-carbike-62581", storageBucket: "wanted-carbike-62581.firebasestorage.app", messagingSenderId: "537372034018", appId: "1:537372034018:web:ffb3999335b29407dbafbb" };
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+let user = null;
+const $ = id => document.getElementById(id);
+const val = id => $(id).value.trim();
+// TEMPORARY FALLBACK: SMS OTP is not required to post. A verified email
+// plus a valid Indian mobile number is enough. The number is stored
+// privately in adPrivate (Premium buyers / owner only) and marked
+// phoneVerified only when Firebase Phone Auth actually verified it, so
+// the data never falsely claims OTP verification. The public ad carries
+// at most 2 photos for guests; extra photos go to adPhotos, which only
+// registered (signed-in) users can read, so they see all photos.
 // Accept 9876543210, 09876543210 or +91 98765 43210 only; reject anything else.
-function normaliseIndianPhone(raw){
-  let d=String(raw||'').replace(/\D/g,'');
-  if(d.length===12&&d.startsWith('91'))d=d.slice(2);
-  else if(d.length===11&&d.startsWith('0'))d=d.slice(1);
-  return /^[6-9]\d{9}$/.test(d)?d:'';
+function normaliseIndianPhone(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : '';
 }
-function verifiedPhone(){return user&&user.phoneNumber?normaliseIndianPhone(user.phoneNumber):'';}
-function otpVerifiedFor(phone){return !!phone&&verifiedPhone()===phone;}
-function ensureRecaptcha(){
-if(recaptchaVerifier)return recaptchaVerifier;
-recaptchaVerifier=new RecaptchaVerifier(auth,'recaptcha',{size:'normal',callback:()=>{$('otpMsg').textContent='';},'expired-callback':()=>{$('otpMsg').textContent='reCAPTCHA expired. Please complete it again before sending OTP.';}});
-recaptchaVerifier.render().catch(()=>{$('otpMsg').textContent='Could not load reCAPTCHA. Check your connection and reload the page.';});
-return recaptchaVerifier;
+function verifiedPhone() { return user && user.phoneNumber ? normaliseIndianPhone(user.phoneNumber) : ''; }
+function refreshPhoneStatus() {
+  const phone = normaliseIndianPhone($('phone').value);
+  const el = $('phoneStatus');
+  if (phone && verifiedPhone() === phone) { el.textContent = '✓ Mobile +' + '91 ' + phone + ' is OTP-verified on your account.'; el.style.color = '#1a7f37'; }
+  else if (phone) { el.textContent = '✓ Valid mobile +' + '91 ' + phone + ' — no SMS OTP needed. It stays private and is shown only to Premium buyers.'; el.style.color = '#1a7f37'; }
+  else { el.textContent = $('phone').value.trim() ? 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.' : ''; el.style.color = '#b42318'; }
 }
-function resetRecaptcha(){
-if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch(e){}recaptchaVerifier=null;}
-$('recaptcha').innerHTML='';
-if(user&&!otpVerifiedFor(normaliseIndianPhone(val('phone'))))ensureRecaptcha();
+async function saveDefaultSellerPhone(phone) {
+  if (!user || !phone) return;
+  const verified = verifiedPhone() === phone;
+  await setDoc(doc(db, 'users', user.uid), {
+    phone, phoneVerified: verified, verifiedPhone: verified ? '+91' + phone : '',
+    defaultSellerPhone: phone, email: user.email || '', updatedAt: serverTimestamp()
+  }, { merge: true });
 }
-function refreshOtp(){
-const phone=normaliseIndianPhone(val('phone'));
-const ok=otpVerifiedFor(phone);
-if(otpPhone&&otpPhone!==phone){verificationId='';otpPhone='';$('otpEntry').hidden=true;$('otpCode').value='';}
-$('otpBox').style.background=ok?'#e8f7ee':'';
-$('otpBox').style.borderColor=ok?'#34a853':'';
-$('sendOtpBtn').hidden=ok;
-$('recaptcha').hidden=ok;
-if(ok){$('otpEntry').hidden=true;$('otpStatus').textContent='✓ Mobile number +91 '+phone+' is OTP-verified for this account. You can post your vehicle.';}
-else{
-if(phone&&verifiedPhone())$('otpStatus').textContent='This account has verified +91 '+verifiedPhone()+', but the number above is different. Verify the number above with OTP before posting.';
-else if(!verificationId)$('otpStatus').textContent='Complete the reCAPTCHA, then tap Send OTP. We will SMS a 6-digit code to the number above. You cannot post until this number is verified.';
-if(user)ensureRecaptcha();
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => { URL.revokeObjectURL(url); const max = 900; let w = img.width, h = img.height; if (w > max || h > max) { const s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); resolve(c.toDataURL('image/jpeg', 0.62)); };
+    img.onerror = reject; img.src = url;
+  });
 }
-return ok;
-}
-function otpError(e){
-const c=(e&&e.code)||'';
-if(c.includes('invalid-phone-number'))return 'That mobile number is not valid. Check it and try again.';
-if(c.includes('too-many-requests'))return 'Too many OTP attempts. Please wait a while and try again.';
-if(c.includes('quota-exceeded'))return 'OTP SMS limit reached for today. Please try again later or contact support.';
-if(c.includes('captcha-check-failed')||c.includes('missing-app-credential')||c.includes('invalid-app-credential'))return 'reCAPTCHA check failed. Complete the reCAPTCHA again and retry.';
-if(c.includes('unauthorized-domain'))return 'OTP is not enabled for this website domain yet. Please contact support.';
-if(c.includes('operation-not-allowed'))return 'Phone OTP is not enabled yet. Please contact support.';
-if(c.includes('credential-already-in-use')||c.includes('account-exists-with-different-credential'))return 'This mobile number is already verified on another Wanted CarBike account. Use a different number, or sign in with the account that verified it.';
-if(c.includes('provider-already-linked'))return 'A different mobile number is already verified on this account. Reload the page and try again.';
-if(c.includes('invalid-verification-code'))return 'That OTP is incorrect. Check the SMS and enter the 6-digit code again.';
-if(c.includes('code-expired')||c.includes('session-expired'))return 'That OTP has expired. Tap Resend OTP for a new code.';
-if(c.includes('requires-recent-login'))return 'For security, please sign out, sign in again, then verify your mobile number.';
-if(c.includes('app-not-authorized')||c.includes('missing-client-identifier'))return'OTP misconfigured for this website. Contact support. ('+c+')';if(c.includes('billing-not-enabled'))return'OTP SMS unavailable (billing not enabled). Contact support. ('+c+')';if(c.includes('network-request-failed'))return 'Network error. Check your connection and try again.';return'OTP verification failed. Please try again. ('+c+')';
-
-}
-function startResendCooldown(){
-let secs=30;const b=$('resendOtpBtn');
-b.disabled=true;b.textContent='Resend OTP ('+secs+'s)';
-clearInterval(resendTimer);
-resendTimer=setInterval(()=>{secs--;if(secs<=0){clearInterval(resendTimer);resendTimer=null;b.disabled=false;b.textContent='Resend OTP';}else b.textContent='Resend OTP ('+secs+'s)';},1000);
-}
-async function sendOtp(){
-if(!user){alert('Please login first to post your vehicle.');return;}
-try{await reload(user);}catch(e){}
-if(!showVerify()){alert('Please verify your email first, then verify your mobile number with OTP.');$('verifyBox').scrollIntoView({behavior:'smooth'});return;}
-const phone=normaliseIndianPhone(val('phone'));
-if(!phone){alert('Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.');$('phone').focus();return;}
-if(refreshOtp())return;
-$('sendOtpBtn').disabled=true;$('resendOtpBtn').disabled=true;
-$('otpMsg').textContent='Sending OTP to +91 '+phone+'...';
-try{
-const provider=new PhoneAuthProvider(auth);
-verificationId=await provider.verifyPhoneNumber('+91'+phone,ensureRecaptcha());
-otpPhone=phone;
-$('otpEntry').hidden=false;
-$('otpStatus').textContent='OTP sent by SMS to +91 '+phone+'. Enter the 6-digit code below.';
-$('otpMsg').textContent='Did not get it? Complete the reCAPTCHA again, wait for the resend timer, then tap Resend OTP.';
-$('otpCode').value='';$('otpCode').focus();
-resetRecaptcha();
-startResendCooldown();
-}catch(e){console.error(e);$('otpMsg').textContent=otpError(e);resetRecaptcha();}
-finally{$('sendOtpBtn').disabled=false;if(!resendTimer)$('resendOtpBtn').disabled=false;}
-}
-$('sendOtpBtn').onclick=sendOtp;
-$('resendOtpBtn').onclick=sendOtp;
-$('phone').addEventListener('input',refreshOtp);
-$('verifyOtpBtn').onclick=async()=>{
-const code=$('otpCode').value.trim();
-if(!verificationId||!otpPhone){$('otpMsg').textContent='Tap Send OTP first, then enter the code from the SMS.';return;}
-if(!/^[0-9]{6}$/.test(code)){$('otpMsg').textContent='Enter the 6-digit OTP from the SMS.';$('otpCode').focus();return;}
-const btn=$('verifyOtpBtn');btn.disabled=true;btn.textContent='Verifying...';
-try{
-const credential=PhoneAuthProvider.credential(verificationId,code);
-if(user.phoneNumber&&user.phoneNumber!=='+91'+otpPhone)await updatePhoneNumber(user,credential);
-else if(!user.phoneNumber)await linkWithCredential(user,credential);
-await reload(user);
-await user.getIdToken(true);
-try{await setDoc(doc(db,'users',user.uid),{phone:otpPhone,phoneVerified:true,verifiedPhone:'+91'+otpPhone,defaultSellerPhone:otpPhone,email:user.email},{merge:true});}catch(e){console.warn('Could not save seller contact default',e);}verificationId='';otpPhone='';$('otpCode').value='';$('otpMsg').textContent='';
-refreshOtp();
-alert('Mobile number verified successfully. You can now post your vehicle.');
-}catch(e){console.error(e);$('otpMsg').textContent=otpError(e);}
-finally{btn.disabled=false;btn.textContent='Verify OTP';}
-};
-function showVerify(){
-  const ok=!!(user&&user.emailVerified);
-  $('verifyBox').hidden=ok;
-  $('postBtn').disabled=!ok;
-  if(user&&!ok)$('verifyText').textContent='You cannot post an ad until '+user.email+' is verified. Open the verification link we emailed you, then check again.';
-  return ok;
-}
-onAuthStateChanged(auth,async u=>{
-  user=u;
-  if(!u){alert('Please login first to post your vehicle.');location.href='login.html?next=post-ad.html';return;}
-  try{await reload(u);}catch(e){}
-  showVerify();
-  refreshOtp();
-// Prefill the seller phone from the account profile when it is a valid number.
-  try{
-    const snap=await getDoc(doc(db,'users',u.uid));
-    const p=verifiedPhone()||(snap.exists()?normaliseIndianPhone(snap.data().defaultSellerPhone||snap.data().phone):'');
-    if(p&&!$('phone').value)$('phone').value=p;
-refreshOtp();
-  }catch(e){}
+onAuthStateChanged(auth, async u => {
+  user = u;
+  if (!user) { location.href = 'login.html?next=post-ad.html'; return; }
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    const saved = snap.exists() ? normaliseIndianPhone(snap.data().defaultSellerPhone || snap.data().phone || '') : '';
+    const prefill = verifiedPhone() || saved;
+    if (prefill && !$('phone').value) $('phone').value = prefill;
+  } catch (e) { console.warn('Could not load saved seller phone', e); }
+  refreshPhoneStatus();
+  if (!user.emailVerified) {
+    $('verifyBox').hidden = false;
+    $('verifyText').textContent = 'We sent a verification link to ' + (user.email || 'your email') + '. Click it, then check again. You cannot post an ad until your email is verified.';
+    $('postBtn').disabled = true;
+  }
 });
-$('resendVerify').onclick=async()=>{
-  if(!user)return;
-  try{await sendEmailVerification(user);$('verifyMsg').textContent='Verification email sent to '+user.email+'. Check inbox and spam.';}
-  catch(e){$('verifyMsg').textContent='Could not send just now. Please wait a minute and try again.';}
-};
-$('checkVerify').onclick=async()=>{
-  if(!user)return;
-  try{await reload(user);}catch(e){}
-  if(showVerify())$('verifyMsg').textContent='';
-  else $('verifyMsg').textContent='Still not verified. Open the link in the verification email first.';
-};
-function readPhoto(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const img=new Image();img.onerror=rej;img.onload=()=>{const s=Math.min(1,1000/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.75));};img.src=r.result;};r.readAsDataURL(file);});}
-$('postBtn').onclick=async()=>{
-  const btn=$('postBtn');
-  if(!user){alert('Please login first to post your vehicle.');location.href='login.html?next=post-ad.html';return;}
-  try{await reload(user);}catch(e){}
-  if(!showVerify()){alert('Please verify your email before posting an ad.');$('verifyBox').scrollIntoView({behavior:'smooth'});return;}
-  const phone=normaliseIndianPhone(val('phone'));
-  if(!phone){alert('Please enter a valid 10-digit Indian mobile / WhatsApp number (starting 6–9).');$('phone').focus();return;}
-  if(!otpVerifiedFor(phone)){alert('Please verify your mobile number with OTP before posting. Complete the reCAPTCHA and tap Send OTP.');refreshOtp();$('otpBox').scrollIntoView({behavior:'smooth'});return;}
-try{await user.getIdToken(true);}catch(e){}try{await setDoc(doc(db,'users',user.uid),{phone,phoneVerified:true,verifiedPhone:'+91'+phone,defaultSellerPhone:phone,email:user.email},{merge:true});}catch(e){console.warn('Could not save seller contact default',e);}
-const files=[...$('photos').files].slice(0,8);
-  if(!val('brand')||!val('model')||!val('year')||!val('km')||!val('price')||!val('city')||files.length===0){alert('Please fill all required fields and add at least 1 photo.');return;}
-  btn.disabled=true;btn.innerText='Posting...';
-  try{
-    const photos=[];for(const f of files)photos.push(await readPhoto(f));
-    // One atomic batch: the public ad, its extra photos and the private
-    // seller phone are saved together, so a listing can never be posted
-    // without its phone in adPrivate.
-    const adRef=doc(collection(db,'ads'));
-    const batch=writeBatch(db);
-    batch.set(adRef,{category:val('category'),brand:val('brand'),model:val('model'),year:Number(val('year')),km:Number(val('km')),price:Number(val('price')),city:val('city'),location:val('city'),fuel:val('fuel'),transmission:val('transmission'),owner:val('owner'),insurance:val('insurance'),desc:val('desc'),photos:photos.slice(0,2),photoCount:photos.length,sellerUid:user.uid,sellerName:user.displayName||'',postedAt:serverTimestamp(),status:'active'});
-    batch.set(doc(db,'adPhotos',adRef.id),{extraPhotos:photos.slice(2),sellerUid:user.uid});
-    batch.set(doc(db,'adPrivate',adRef.id),{phone:phone,phoneVerified:true,verifiedPhone:'+91'+phone,sellerEmail:user.email,sellerUid:user.uid});
+$('phone').addEventListener('input', refreshPhoneStatus);
+$('resendVerify').onclick = async () => { if (!user) return; $('resendVerify').disabled = true; try { await sendEmailVerification(user); $('verifyMsg').textContent = 'Verification email sent again. Check inbox and spam/junk.'; } catch (e) { $('verifyMsg').textContent = 'Could not resend: ' + e.message; } finally { $('resendVerify').disabled = false; } };
+$('checkVerify').onclick = async () => { if (!user) return; $('checkVerify').disabled = true; try { await reload(user); if (user.emailVerified) { $('verifyBox').hidden = true; $('postBtn').disabled = false; alert('Email verified. You can post your ad now.'); } else $('verifyMsg').textContent = 'Email is still not verified. Open the link in your email first.'; } catch (e) { $('verifyMsg').textContent = 'Could not check verification: ' + e.message; } finally { $('checkVerify').disabled = false; } };
+$('postBtn').onclick = async () => {
+  if (!user) return alert('Please login first.');
+  if (!user.emailVerified) { $('verifyBox').hidden = false; return alert('Please verify your email before posting.'); }
+  const phone = normaliseIndianPhone($('phone').value);
+  if (!phone) return alert('Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.');
+  const files = [...$('photos').files];
+  if (!val('brand') || !val('model') || !val('year') || !val('price') || !val('city')) return alert('Please fill all required fields marked *.');
+  if (!files.length) return alert('Please add at least 1 real photo.');
+  const year = Number(val('year')), price = Number(val('price')), km = Number(val('km') || 0);
+  if (!(year >= 1990 && year <= 2027)) return alert('Please enter a valid year.');
+  if (!(price > 0)) return alert('Please enter a valid price.');
+  $('postBtn').disabled = true; $('postBtn').textContent = 'Posting...';
+  try {
+    await saveDefaultSellerPhone(phone);
+    const photos = [];
+    for (const f of files.slice(0, 8)) photos.push(await compressImage(f));
+    const title = val('brand') + ' ' + val('model') + ' ' + year;
+    const adRef = doc(collection(db, 'ads'));
+    const batch = writeBatch(db);
+    // Public ad: at most 2 photos (guests), no phone/email.
+    batch.set(adRef, {
+      title, category: val('category'), brand: val('brand'), model: val('model'), year, km, price,
+      city: val('city'), fuel: val('fuel'), trans: val('trans'), owner: val('owner'), insurance: val('insurance'),
+      desc: val('desc'), photos: photos.slice(0, 2), photoCount: photos.length,
+      sellerUid: user.uid, sellerName: user.displayName || 'Seller', status: 'active', createdAt: serverTimestamp()
+    });
+    // Extra photos: registered users only, so they see all photos.
+    batch.set(doc(db, 'adPhotos', adRef.id), { sellerUid: user.uid, extraPhotos: photos.slice(2), photoCount: photos.length, createdAt: serverTimestamp() });
+    // Private contact split: owner / Premium buyers only.
+    const verified = verifiedPhone() === phone;
+    batch.set(doc(db, 'adPrivate', adRef.id), {
+      sellerUid: user.uid, phone, phoneVerified: verified, verifiedPhone: verified ? '+91' + phone : '',
+      sellerEmail: user.email || '', createdAt: serverTimestamp()
+    });
     await batch.commit();
-    alert('Your vehicle ad is posted successfully!');location.href='dashboard.html';
-  }catch(e){console.error(e);alert('Posting failed. Please try smaller photos or contact support on WhatsApp +91 97017 18181.');btn.disabled=false;btn.innerText='Post My Vehicle';}
+    alert('Your ad is live. Guests see up to 2 photos, registered users see all photos, and only Premium buyers can view your phone number.');
+    location.href = 'dashboard.html';
+  } catch (e) {
+    console.error(e);
+    alert(e && e.code === 'permission-denied' ? 'Posting was blocked. Make sure your email is verified and the mobile number is a valid Indian number, then try again.' : 'Could not post ad: ' + e.message);
+  } finally { $('postBtn').disabled = false; $('postBtn').textContent = 'Post My Vehicle'; }
 };
-</script></body></html>
+</script>
+</body></html>
