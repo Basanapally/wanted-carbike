@@ -80,8 +80,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
-let currentUser=null, isPremium=false;
-const authReady=new Promise(resolve=>onAuthStateChanged(auth,async u=>{currentUser=u;if(u){try{const us=await getDoc(doc(db,"users",u.uid));const d=us.exists()?us.data():{};const until=d.premiumUntil?.toDate?d.premiumUntil.toDate():(d.premiumUntil?new Date(d.premiumUntil):null);isPremium=!!(d.isPremium||d.premium||(until&&until>new Date()));}catch(e){}}resolve();if(window.__wcbAuthUid!==undefined&&window.__wcbAuthUid!==(u?u.uid:null))loadVehicleData();window.__wcbAuthUid=u?u.uid:null;}));
+let currentUser=null, isPremium=false, isOwner=false; function normaliseIndianPhone(raw){let d=String(raw||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);else if(d.length===11&&d.startsWith('0'))d=d.slice(1);return /^[6-9]\d{9}$/.test(d)?d:'';} function sellerContactHtml(phone){const p=normaliseIndianPhone(phone);if(!p)return '<p>Seller phone not given for this listing yet.</p>';return '<p style="font-size:1.2rem;font-weight:700;">+91 '+p+'</p><p><a class="btn-pay" href="tel:+91'+p+'">📞 Call Seller</a> <a class="btn-pay" href="https://wa.me/91'+p+'?text='+encodeURIComponent('Hi, I saw your vehicle on Wanted CarBike. Is it still available?')+'" target="_blank" rel="noopener">💬 WhatsApp Seller</a></p>';}
+const authReady=new Promise(resolve=>onAuthStateChanged(auth,async u=>{currentUser=u;if(u){try{const us=await getDoc(doc(db,"users",u.uid));const d=us.exists()?us.data():{};const until=d.premiumUntil?.toDate?d.premiumUntil.toDate():(d.premiumUntil?.seconds?new Date(d.premiumUntil.seconds*1000):(d.premiumUntil?new Date(d.premiumUntil):null));isPremium=!!(d.isPremium===true||d.premium===true||(until&&!isNaN(until)&&until>new Date()));}catch(e){}}resolve();if(window.__wcbAuthUid!==undefined&&window.__wcbAuthUid!==(u?u.uid:null))loadVehicleData();window.__wcbAuthUid=u?u.uid:null;}));
 
 const urlParams = new URLSearchParams(window.location.search);
 const adId = urlParams.get('id'); (function(){const b=document.getElementById('favBtn'),s=document.getElementById('favStatus');if(!b||!adId)return;const k='wcb_fav_'+adId;const paint=()=>{const on=localStorage.getItem(k)==='1';b.textContent=on?'❤️ Saved to favourites':'🤍 Favourite';b.setAttribute('aria-pressed',on?'true':'false');};paint();b.addEventListener('click',()=>{const on=localStorage.getItem(k)==='1';if(on){localStorage.removeItem(k);if(s)s.textContent='Removed from favourites.';}else{localStorage.setItem(k,'1');if(s)s.textContent='Saved to favourites on this device.';}paint();});})();
@@ -102,7 +102,7 @@ async function loadVehicleData() {
             let allPhotos=[...(Array.isArray(data.photos)?data.photos:[]),...(Array.isArray(data.images)?data.images:[]),data.photo,data.image].filter(x=>typeof x==='string'&&x);
             let sellerPhone = null;
             if(currentUser){try{const ph=await getDoc(doc(db,"adPhotos",adId));if(ph.exists()){const ex=ph.data();allPhotos=allPhotos.concat(ex.extraPhotos||[],ex.photos||[],ex.images||[]);} allPhotos=[...new Set(allPhotos.filter(x=>typeof x==='string'&&x))];}catch(e){}}
-            if(isPremium){try{const pr=await getDoc(doc(db,"adPrivate",adId));if(pr.exists())sellerPhone=pr.data().phone;}catch(e){}}
+            isOwner=!!(currentUser&&data.sellerUid&&currentUser.uid===data.sellerUid);if(isPremium||isOwner){try{const pr=await getDoc(doc(db,"adPrivate",adId));if(pr.exists())sellerPhone=pr.data().phone;}catch(e){}}
             const photos = currentUser ? allPhotos : allPhotos.slice(0,2);
             const galleryHtml = photos.length > 0 
                 ? photos.map(url => `<img src="${url}">`).join('')
@@ -112,7 +112,7 @@ async function loadVehicleData() {
                 <div class="gallery-container">${galleryHtml}</div>
                 <p class="swipe-hint">${currentUser ? (photos.length>1?'← Swipe to see more photos →':'') : (allPhotos.length>2?'Showing 2 of '+allPhotos.length+' photos — register free to see all photos':'')}</p>
 
-                ${currentUser && !isPremium ? '<div style="padding:14px 20px 0;text-align:center;"><a href="premium-plans.html" class="btn-pay" style="background:#e63946;justify-content:center;width:100%;max-width:520px;box-sizing:border-box;font-size:1.05rem;">Contact Seller / Take Premium ₹99</a><div style="font-size:0.8rem;color:#555;margin-top:8px;">Seller phone and WhatsApp unlock with Premium for 30 days.</div></div>' : ''}<div class="main-content">
+                ${currentUser && !isPremium && !isOwner ? '<div style="padding:14px 20px 0;text-align:center;"><a href="premium-plans.html" class="btn-pay" style="background:#e63946;justify-content:center;width:100%;max-width:520px;box-sizing:border-box;font-size:1.05rem;">Contact Seller / Take Premium ₹99</a><div style="font-size:0.8rem;color:#555;margin-top:8px;">Seller phone and WhatsApp unlock with Premium for 30 days.</div></div>' : ''}<div class="main-content">
                     <div class="price-tag">₹${Number(data.price).toLocaleString('en-IN')}</div>
                     <h1 class="title">${data.brand} ${data.model}</h1>
                     
@@ -130,7 +130,7 @@ async function loadVehicleData() {
 
                     <!-- PAYMENT SECTION -->
                     <div class="lock-box">
-                        ${isPremium ? `<h3>✅ Seller Contact Unlocked</h3><p style="font-size:1.2rem;color:#ffd700;font-weight:700;">${sellerPhone||'Seller phone not given'}</p>` : currentUser ? `<h3>⭐ Seller Contact Locked</h3><p>You are registered. Take Premium <b>₹99 for 30 days</b> to see seller phone and WhatsApp.</p><a href="premium-plans.html" class="btn-pay">Contact Seller / Take Premium ₹99</a>` : `<h3>🔐 Register Free to Contact Seller</h3><p>Browse all listings free. Register or login first, then take Premium ₹99 for 30 days to see seller contact details and all photos.</p><a href="register.html?next=${encodeURIComponent(location.pathname+location.search)}" class="btn-pay">Register Free</a><p style="margin-top:12px;"><a href="login.html?next=${encodeURIComponent(location.pathname+location.search)}" style="color:#ffd700;">Already registered? Login</a></p>`}
+                        ${(isPremium||isOwner) ? `<h3>✅ Seller Contact Unlocked</h3>${sellerContactHtml(sellerPhone)}` : currentUser ? `<h3>⭐ Seller Contact Locked</h3><p>You are registered. Take Premium <b>₹99 for 30 days</b> to see seller phone and WhatsApp.</p><a href="premium-plans.html" class="btn-pay">Contact Seller / Take Premium ₹99</a>` : `<h3>🔐 Register Free to Contact Seller</h3><p>Browse all listings free. Register or login first, then take Premium ₹99 for 30 days to see seller contact details and all photos.</p><a href="register.html?next=${encodeURIComponent(location.pathname+location.search)}" class="btn-pay">Register Free</a><p style="margin-top:12px;"><a href="login.html?next=${encodeURIComponent(location.pathname+location.search)}" style="color:#ffd700;">Already registered? Login</a></p>`}
                     </div>
                 </div>
             `;
