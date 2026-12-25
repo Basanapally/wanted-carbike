@@ -6,7 +6,7 @@
     <title>My Dashboard | Wanted CarBike</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #ff4d4d; --dark: #121212; --card: #1e1e1e; }
+        :root { --primary: #f97316; --dark: #121212; --card: #1e1e1e; }
         body { margin: 0; font-family: 'Poppins', sans-serif; background: var(--dark); color: white; }
         nav { display: flex; justify-content: space-between; padding: 15px 50px; background: #000; align-items: center; border-bottom: 1px solid #333; }
         .logo-img { height: 35px; border-radius: 5px; }
@@ -25,23 +25,23 @@
         .my-ad-tag { border: 1px solid var(--primary); background: rgba(255, 77, 77, 0.05); }
         .owner-label { font-size: 0.7rem; background: var(--primary); color: white; padding: 2px 8px; border-radius: 4px; margin-left: 10px; }
 
-        .btn-delete { background: #ff4d4d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+        .btn-delete { background: #f97316; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
         .btn-edit { background: #f1c40f; color: black; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.8rem; font-weight: 600; }
         .btn-view { background: #333; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.8rem; }
         
         #loader { text-align: center; padding: 50px; color: var(--primary); }
     header,nav,.header{background:white!important;color:#17202a!important}header *,nav *,.header *{color:#17202a!important}.spec-card b,.spec-card small,.desc-text,.title{color:#17202a!important}</style>
-<style id="wcb-theme">body{background:#f4f6f8!important;color:#17202a!important;font-family:Poppins,Arial,sans-serif!important}main,.box,.edit-container,.container,.card,.ad-card,.spec-card,.desc-section,.lock-box{background-color:white!important;color:#17202a!important}h1,h2,h3{color:#0b2a4a}input,select,textarea{background:white!important;color:#17202a!important;border-color:#d0d7e3!important}a{color:#0b4f6c}button,.btn-pay{background:#e63946!important;color:white!important}</style></head>
+<style id="wcb-theme">body{background:#f4f6f8!important;color:#17202a!important;font-family:Poppins,Arial,sans-serif!important}main,.box,.edit-container,.container,.card,.ad-card,.spec-card,.desc-section,.lock-box{background-color:white!important;color:#17202a!important}h1,h2,h3{color:#0b2a4a}input,select,textarea{background:white!important;color:#17202a!important;border-color:#d0d7e3!important}a{color:#0b4f6c}button,.btn-pay{background:#f97316!important;color:white!important}</style></head>
 <body>
 
     <nav>
         <div style="display:flex; align-items:center; gap:10px;">
-            <img src="logowbc.jpg" alt="Wanted CarBike logo" class="logo-img">
+            <img src="wbc.jpg" class="logo-img">
             <span style="font-weight:700;">WANTED CARBIKE</span>
         </div>
         <div>
             <a href="index.html" style="color:white; text-decoration:none; margin-right:20px;">Browse Ads</a>
-            <button id="logoutBtn" style="background:none; border:1px solid #ff4d4d; color:#ff4d4d; padding:5px 15px; border-radius:20px; cursor:pointer;">Logout</button>
+            <button id="logoutBtn" style="background:none; border:1px solid #f97316; color:#f97316; padding:5px 15px; border-radius:20px; cursor:pointer;">Logout</button>
         </div>
     </nav>
 
@@ -96,10 +96,10 @@
             }
 
             // 2. Load Ads
-            renderAllAds(user.uid);
+            renderAllAds(user.email);
         });
 
-        async function renderAllAds(loggedInUid) {
+        async function renderAllAds(loggedInEmail) {
             const container = document.getElementById('allAdsContainer');
             const loader = document.getElementById('loader');
 
@@ -115,14 +115,14 @@
 
                 snap.forEach((adDoc) => {
                     const ad = adDoc.data();
-                    const isOwner = ad.sellerUid === loggedInUid;
+                    const isOwner = ad.sellerEmail === loggedInEmail;
                     
                     const row = document.createElement('div');
                     row.className = `ad-row ${isOwner ? 'my-ad-tag' : ''}`;
                     row.id = `row-${adDoc.id}`;
 
                     row.innerHTML = `
-                        <img src="${ad.photos ? ad.photos[0] : 'logowbc.jpg'}" onerror="this.src='logowbc.jpg'">
+                        <img src="${ad.photos ? ad.photos[0] : 'wbc.jpg'}" onerror="this.src='wbc.jpg'">
                         <div class="ad-info">
                             <h4 style="margin:0;">
                                 ${ad.brand} ${ad.model} 
@@ -134,7 +134,7 @@
                             <a href="product-details.html?id=${adDoc.id}" class="btn-view">View</a>
                             ${isOwner ? `
                                 <a href="edit-ad.html?id=${adDoc.id}" class="btn-edit">Edit</a>
-                                <span data-delete-actions="${adDoc.id}"><button type="button" class="btn-delete" onclick="handleDelete('${adDoc.id}', this)">Delete</button></span>
+                                <button class="btn-delete" onclick="handleDelete('${adDoc.id}')">Delete</button>
                             ` : ''}
                         </div>
                     `;
@@ -147,67 +147,18 @@
             }
         }
 
-        // Global Delete Function (in-page confirmation)
-    window.handleDelete = (id, button) => {
-        const actions = button ? button.closest('[data-delete-actions]') : null;
-        if (!actions || actions.dataset.confirming === 'true') return;
-        actions.dataset.confirming = 'true';
-        actions.textContent = '';
-
-        const prompt = document.createElement('span');
-        prompt.textContent = 'Delete permanently? ';
-        prompt.style.cssText = 'font-weight:700;color:#c62828;';
-
-        const confirmBtn = document.createElement('button');
-        confirmBtn.type = 'button';
-        confirmBtn.className = 'btn-delete';
-        confirmBtn.textContent = 'Confirm Delete';
-
-        const cancelBtn = document.createElement('button');
-        cancelBtn.type = 'button';
-        cancelBtn.className = 'btn-view';
-        cancelBtn.textContent = 'Cancel';
-        cancelBtn.style.marginLeft = '6px';
-
-        const status = document.createElement('span');
-        status.setAttribute('role', 'status');
-        status.style.cssText = 'display:block;margin-top:6px;color:#c62828;font-size:13px;';
-
-        cancelBtn.onclick = () => {
-            actions.dataset.confirming = 'false';
-            actions.textContent = '';
-            const deleteBtn = document.createElement('button');
-            deleteBtn.type = 'button';
-            deleteBtn.className = 'btn-delete';
-            deleteBtn.textContent = 'Delete';
-            deleteBtn.onclick = () => window.handleDelete(id, deleteBtn);
-            actions.appendChild(deleteBtn);
-            deleteBtn.focus();
-        };
-
-        confirmBtn.onclick = async () => {
-            confirmBtn.disabled = true;
-            cancelBtn.disabled = true;
-            confirmBtn.textContent = 'Deleting...';
-            status.textContent = '';
-            try {
-                await deleteDoc(doc(db, "ads", id));
-                try { await deleteDoc(doc(db, "adPhotos", id)); } catch (e) { console.warn('Could not delete adPhotos doc', e); }
-                try { await deleteDoc(doc(db, "adPrivate", id)); } catch (e) { console.warn('Could not delete adPrivate doc', e); }
-                const row = document.getElementById('row-' + id);
-                if (row) row.remove();
-            } catch (e) {
-                console.error('Error deleting ad', e);
-                status.textContent = 'Error deleting ad. Please try again.';
-                confirmBtn.disabled = false;
-                cancelBtn.disabled = false;
-                confirmBtn.textContent = 'Confirm Delete';
+        // Global Delete Function
+        window.handleDelete = async (id) => {
+            if (confirm("Delete your listing permanently? This cannot be undone.")) {
+                try {
+                    await deleteDoc(doc(db, "ads", id));
+                    document.getElementById(`row-${id}`).remove();
+                    alert("Ad removed successfully.");
+                } catch (e) {
+                    alert("Error deleting ad.");
+                }
             }
         };
-
-        actions.append(prompt, confirmBtn, cancelBtn, status);
-        confirmBtn.focus();
-    };
 
         document.getElementById('logoutBtn').onclick = () => signOut(auth).then(() => location.href = "index.html");
     </script>

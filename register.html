@@ -3,171 +3,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register | Wanted Car &amp; Bike</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&amp;display=swap" rel="stylesheet">
+    <title>Register | Wanted Car & Bike</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        body { margin: 0; font-family: 'Poppins', sans-serif; background: #121212; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; box-sizing: border-box; }
-        .card { background: #1e1e1e; padding: 40px; border-radius: 15px; width: 350px; max-width: 100%; border: 1px solid #333; text-align: center; box-sizing: border-box; }
+        body { margin: 0; font-family: 'Poppins', sans-serif; background: #121212; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .card { background: #1e1e1e; padding: 40px; border-radius: 15px; width: 350px; border: 1px solid #333; text-align: center; }
         input { width: 100%; padding: 12px; margin: 10px 0; background: #2a2a2a; border: 1px solid #444; color: white; border-radius: 8px; box-sizing: border-box; outline: none; }
-        button { width: 100%; padding: 12px; background: #ff4d4d; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        button { width: 100%; padding: 12px; background: #f97316; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
         button:disabled { background: #555; cursor: not-allowed; }
-        a { color: #ff4d4d; text-decoration: none; font-size: 0.9rem; }
+        a { color: #f97316; text-decoration: none; font-size: 0.9rem; }
         .hidden { display: none; }
-        .secondary-btn { background: none; color: #ff4d4d; text-decoration: underline; font-size: 0.8rem; margin-top: 15px; border: none; cursor: pointer; }
-        .hint { font-size: 0.8rem; color: #aaa; text-align: left; margin: 2px 0 8px; }
-        .msg { font-size: 0.85rem; margin-top: 15px; min-height: 1em; }
-        .msg.error { color: #ff4d4d; }
-        .msg.success { color: #1a7f37; }
-        .steps { font-size: 0.8rem; color: #888; margin-bottom: 6px; }
-        header,nav,.header{background:white!important;color:#17202a!important}header*,nav*,.header*{color:#17202a!important}
-    </style>
-    <style id="wcb-theme">body{background:#f4f6f8!important;color:#17202a!important;font-family:Poppins,Arial,sans-serif!important}main,.box,.edit-container,.container,.card,.ad-card,.spec-card,.desc-section{background:#fff!important;color:#17202a!important;border-color:#dfe3e8!important}input,select,textarea{background:#fff!important;color:#17202a!important;border:1px solid #cfd6de!important}input::placeholder,textarea::placeholder{color:#7a8794!important}a{color:#d92323}button,.btn,.primary{background:#d92323;color:#fff}.steps,.hint{color:#5f6b76!important}</style>
-</head>
+        .secondary-btn { background: none; color: #f97316; text-decoration: underline; font-size: 0.8rem; margin-top: 15px; border: none; cursor: pointer; }
+    header,nav,.header{background:white!important;color:#17202a!important}header *,nav *,.header *{color:#17202a!important}.spec-card b,.spec-card small,.desc-text,.title{color:#17202a!important}</style>
+<style id="wcb-theme">body{background:#f4f6f8!important;color:#17202a!important;font-family:Poppins,Arial,sans-serif!important}main,.box,.edit-container,.container,.card,.ad-card,.spec-card,.desc-section,.lock-box{background-color:white!important;color:#17202a!important}h1,h2,h3{color:#0b2a4a}input,select,textarea{background:white!important;color:#17202a!important;border-color:#d0d7e3!important}a{color:#0b4f6c}button,.btn-pay{background:#f97316!important;color:white!important}</style></head>
 <body>
+
     <div class="card" id="regForm">
-        <div class="steps">Step 1 of 2 &middot; Your details</div>
         <h2>Register</h2>
-        <input type="text" id="regName" placeholder="Full Name" autocomplete="name">
-        <input type="tel" id="regPhone" placeholder="Mobile Number (10 digits)" autocomplete="tel" inputmode="numeric" maxlength="13">
-        <p class="hint">Enter a valid Indian mobile number. No SMS OTP is required right now: a verified email plus this mobile number is enough to register and post ads. The number is saved privately as your default seller contact and is shown only to Premium buyers.</p>
-        <input type="email" id="regEmail" placeholder="Email" autocomplete="email">
-        <input type="password" id="regPass" placeholder="Password (at least 6 characters)" autocomplete="new-password">
-        <input type="password" id="regPass2" placeholder="Confirm Password" autocomplete="new-password">
-        <button type="button" id="togglePass" class="secondary-btn">Show passwords</button>
+        <input type="text" id="regName" placeholder="Full Name">
+        <input type="tel" id="regPhone" placeholder="Phone Number">
+        <input type="email" id="regEmail" placeholder="Email">
+        <input type="password" id="regPass" placeholder="Password">
         <button id="regBtn">Create Account</button>
-        <p id="regMsg" class="msg"></p>
-        <p>Already a member? <a id="loginLink" href="login.html">Login</a></p>
+        <p>Already a member? <a href="login.html">Login</a></p>
     </div>
+
     <div class="card hidden" id="verifyStep">
-        <div class="steps">Step 2 of 2 &middot; Email activation</div>
         <h2>Activate Account</h2>
-        <p id="mobileSavedNote" style="color:#1a7f37;font-weight:600;"></p>
         <p>A verification link was sent to:<br><b id="displayEmail"></b></p>
-        <p style="font-size:0.85rem;color:#888;">Click the link in that email (check spam/junk too), then come back and continue. Verified email plus your valid mobile number completes registration &mdash; no SMS OTP is needed.</p>
-        <button id="checkVerifiedBtn">I Have Verified My Email</button>
-        <button id="resendBtn" class="secondary-btn">Resend verification email</button>
-        <p id="verifyMsg" class="msg"></p>
-        <p><a id="loginLink2" href="login.html">Go to Login</a></p>
+        <p style="font-size: 0.8rem; color: #aaa;">Click the link in your email, then click the button below to start using your account.</p>
+        
+        <button id="checkVerifyBtn">I've Clicked the Link</button>
+        
+        <button id="resendBtn" class="secondary-btn">Didn't get email? Resend link</button>
+        
+        <p id="statusMsg" style="color: #f97316; font-size: 0.8rem; margin-top: 15px;"></p>
     </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, createUserWithEmailAndPassword, sendEmailVerification, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-        const firebaseConfig = { apiKey: "AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk", authDomain: "wanted-carbike-62581.firebaseapp.com", projectId: "wanted-carbike-62581", storageBucket: "wanted-carbike-62581.firebasestorage.app", messagingSenderId: "537372034018", appId: "1:537372034018:web:ffb3999335b29407dbafbb" };
+        import { getAuth, createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",
+            authDomain: "wanted-carbike-62581.firebaseapp.com",
+            projectId: "wanted-carbike-62581",
+            storageBucket: "wanted-carbike-62581.firebasestorage.app",
+            messagingSenderId: "537372034018",
+            appId: "1:537372034018:web:ffb3999335b29407dbafbb"
+        };
+
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        const $ = (id) => document.getElementById(id);
-        // TEMPORARY FALLBACK: SMS OTP is not required for registration.
-        // A verified email plus a valid Indian mobile number is enough.
-        // The mobile is stored privately with phoneVerified=false unless
-        // Firebase Phone Auth has actually verified that exact number, so
-        // the data never falsely claims OTP verification. When SMS OTP
-        // returns, restore the OTP step and the strict firestore.rules.
-        function normalizeIndianPhone(v) { let d = String(v || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return /^[6-9]\d{9}$/.test(d) ? d : ''; }
-        function safeNext() { const next = new URLSearchParams(location.search).get('next') || ''; return /^[A-Za-z0-9._-]+\.html(\?[A-Za-z0-9._~!$&'()*+,;=:@%/?-]*)?$/.test(next) ? next : 'dashboard.html'; }
-        $('loginLink').href = 'login.html?next=' + encodeURIComponent(safeNext());
-        $('loginLink2').href = 'login.html?next=' + encodeURIComponent(safeNext());
-        function setMsg(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
-        function pending() { try { return JSON.parse(localStorage.getItem('wcbPendingReg') || 'null'); } catch (e) { return null; } }
-        function savePending(p) { try { localStorage.setItem('wcbPendingReg', JSON.stringify(p)); } catch (e) {} }
-        function clearPending() { try { localStorage.removeItem('wcbPendingReg'); } catch (e) {} }
-        function otpVerifiedPhone(user, phone) { return user && user.phoneNumber === '+91' + phone; }
-        async function saveProfile(user, p) {
-            const verified = otpVerifiedPhone(user, p.phone);
-            await setDoc(doc(db, 'users', user.uid), {
-                fullName: p.fullName, phone: p.phone,
-                phoneVerified: verified, verifiedPhone: verified ? '+91' + p.phone : '',
-                defaultSellerPhone: p.phone, email: user.email || p.email,
-                updatedAt: serverTimestamp()
-            }, { merge: true });
-        }
-        function showVerifyStep(p) {
-            $('regForm').classList.add('hidden');
-            $('verifyStep').classList.remove('hidden');
-            $('displayEmail').textContent = p.email;
-            $('mobileSavedNote').textContent = 'Mobile +' + '91 ' + p.phone + ' saved as your private seller contact.';
-        }
-        async function finishRegistration(user, p, sendEmail) {
-            try { await updateProfile(user, { displayName: p.fullName }); } catch (e) {}
-            await saveProfile(user, p);
-            if (sendEmail && !user.emailVerified) { await sendEmailVerification(user); }
-            if (user.emailVerified) { clearPending(); location.href = safeNext(); return; }
-            showVerifyStep(p);
-        }
-        $('togglePass').addEventListener('click', () => {
-            const show = $('regPass').type === 'password';
-            $('regPass').type = show ? 'text' : 'password';
-            $('regPass2').type = show ? 'text' : 'password';
-            $('togglePass').textContent = show ? 'Hide passwords' : 'Show passwords';
-        });
-        $('regBtn').addEventListener('click', async () => {
-            const fullName = $('regName').value.trim().replace(/\s+/g, ' ');
-            const phone = normalizeIndianPhone($('regPhone').value);
-            const email = $('regEmail').value.trim().toLowerCase();
-            const pass = $('regPass').value;
-            const pass2 = $('regPass2').value;
-            const msg = $('regMsg');
-            if (fullName.length < 3) { setMsg(msg, 'Please enter your full name.', 'error'); return; }
-            if (!phone) { setMsg(msg, 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.', 'error'); return; }
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg(msg, 'Please enter a valid email address.', 'error'); return; }
-            if (pass.length < 6) { setMsg(msg, 'Password must be at least 6 characters.', 'error'); return; }
-            if (pass !== pass2) { setMsg(msg, 'Passwords do not match.', 'error'); return; }
-            const p = { fullName, phone, email };
-            savePending(p);
-            $('regBtn').disabled = true;
-            setMsg(msg, 'Creating your account...', '');
+
+        const regBtn = document.getElementById('regBtn');
+        const checkVerifyBtn = document.getElementById('checkVerifyBtn');
+        const resendBtn = document.getElementById('resendBtn');
+        const statusMsg = document.getElementById('statusMsg');
+
+        // --- STEP 1: HANDLE REGISTRATION ---
+        regBtn.onclick = async () => {
+            const name = document.getElementById('regName').value;
+            const phone = document.getElementById('regPhone').value;
+            const email = document.getElementById('regEmail').value;
+            const pass = document.getElementById('regPass').value;
+
+            if(!email || !pass || !name) {
+                alert("Please fill in all fields");
+                return;
+            }
+
             try {
-                let user = auth.currentUser;
-                if (!user || (user.email || '').toLowerCase() !== email) {
-                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                    user = cred.user;
-                }
-                await finishRegistration(user, p, true);
-            } catch (err) {
-                console.error(err);
-                if (err && err.code === 'auth/email-already-in-use') {
-                    setMsg(msg, 'This email is already registered. Please login; if your email is not verified yet, use Resend verification on the login page. Your valid mobile number can then be saved when you post an ad.', 'error');
-                } else if (err && err.code === 'auth/weak-password') {
-                    setMsg(msg, 'Password is too weak. Use at least 6 characters.', 'error');
-                } else if (err && err.code === 'auth/invalid-email') {
-                    setMsg(msg, 'Please enter a valid email address.', 'error');
-                } else {
-                    setMsg(msg, 'Registration failed: ' + ((err && err.message) || err), 'error');
-                }
-            } finally { $('regBtn').disabled = false; }
-        });
-        $('resendBtn').addEventListener('click', async () => {
+                regBtn.disabled = true;
+                regBtn.innerText = "Creating...";
+
+                // Create User
+                const cred = await createUserWithEmailAndPassword(auth, email, pass);
+
+                // Save User Info to Firestore (Profile creation)
+                await setDoc(doc(db, "users", cred.user.uid), {
+                    fullName: name,
+                    phone: phone,
+                    email: email,
+                    createdAt: new Date()
+                });
+
+                // Trigger Verification Email
+                await sendEmailVerification(cred.user);
+
+                // Show Activation Screen
+                document.getElementById('displayEmail').innerText = email;
+                document.getElementById('regForm').classList.add('hidden');
+                document.getElementById('verifyStep').classList.remove('hidden');
+
+            } catch (e) {
+                regBtn.disabled = false;
+                regBtn.innerText = "Create Account";
+                alert(e.message);
+            }
+        };
+
+        // --- STEP 2: CHECK ACTIVATION STATUS ---
+        checkVerifyBtn.onclick = async () => {
             const user = auth.currentUser;
-            if (!user) { setMsg($('verifyMsg'), 'Please login first, then resend the verification email.', 'error'); return; }
-            $('resendBtn').disabled = true;
-            try { await sendEmailVerification(user); setMsg($('verifyMsg'), 'Verification email sent again. Check inbox and spam/junk.', 'success'); }
-            catch (err) { setMsg($('verifyMsg'), 'Could not resend: ' + ((err && err.message) || err), 'error'); }
-            finally { $('resendBtn').disabled = false; }
-        });
-        $('checkVerifiedBtn').addEventListener('click', async () => {
-            const user = auth.currentUser;
-            if (!user) { location.href = 'login.html?next=' + encodeURIComponent(safeNext()); return; }
-            $('checkVerifiedBtn').disabled = true;
+            
+            // Critical: Force Firebase to refresh the user's data from the server
+            await user.reload(); 
+
+            if (user.emailVerified) {
+                alert("Account activated! Redirecting to home...");
+                window.location.href = "index.html"; 
+            } else {
+                statusMsg.innerText = "We still don't see the activation. Make sure you clicked the link!";
+            }
+        };
+
+        // --- OPTIONAL: RESEND EMAIL ---
+        resendBtn.onclick = async () => {
             try {
-                await user.reload();
-                if (user.emailVerified) {
-                    const p = pending();
-                    if (p && normalizeIndianPhone(p.phone)) { try { await saveProfile(user, p); } catch (e) { console.warn(e); } }
-                    clearPending();
-                    location.href = safeNext();
-                } else {
-                    setMsg($('verifyMsg'), 'Email is not verified yet. Open the verification link in your email, then try again.', 'error');
-                }
-            } catch (err) { setMsg($('verifyMsg'), 'Could not check verification: ' + ((err && err.message) || err), 'error'); }
-            finally { $('checkVerifiedBtn').disabled = false; }
-        });
-        onAuthStateChanged(auth, (user) => {
-            const p = pending();
-            if (!user || !p || (user.email || '').toLowerCase() !== String(p.email || '').toLowerCase()) return;
-            if (user.emailVerified) { clearPending(); location.href = safeNext(); return; }
-            if (normalizeIndianPhone(p.phone)) showVerifyStep(p);
-        });
+                await sendEmailVerification(auth.currentUser);
+                statusMsg.style.color = "#4dff88";
+                statusMsg.innerText = "Verification email resent! Please check your spam folder.";
+            } catch (e) {
+                statusMsg.style.color = "#f97316";
+                statusMsg.innerText = "Error resending: " + e.message;
+            }
+        };
     </script>
 </body>
 </html>
