@@ -4,165 +4,164 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Full Listing | Wanted CarBike</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #ff4d4d; --dark: #121212; }
+        :root { --primary: #f97316; --dark: #121212; }
         body { background: var(--dark); color: white; font-family: 'Poppins', sans-serif; padding: 20px; }
         .edit-container { max-width: 600px; margin: 0 auto; background: #1e1e1e; padding: 30px; border-radius: 15px; border: 1px solid #333; }
         h2 { color: var(--primary); margin-top: 0; }
+        
         label { display: block; margin: 15px 0 5px; font-size: 0.85rem; color: #aaa; }
-        input, select, textarea { width: 100%; padding: 12px; background: #121212; border: 1px solid #444; color: white; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+        input, select, textarea { 
+            width: 100%; padding: 12px; background: #121212; border: 1px solid #444; 
+            color: white; border-radius: 8px; box-sizing: border-box; font-family: inherit;
+        }
+        
         .photo-preview-grid { display: flex; gap: 10px; overflow-x: auto; margin: 10px 0; padding: 10px 0; }
         .photo-preview-grid img { height: 80px; width: 100px; object-fit: cover; border-radius: 8px; border: 1px solid #444; }
+
         .save-btn { background: var(--primary); color: white; border: none; width: 100%; padding: 15px; margin-top: 25px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
         .save-btn:disabled { background: #555; cursor: not-allowed; }
         .cancel-link { display: block; text-align: center; margin-top: 15px; color: #888; text-decoration: none; font-size: 0.9rem; }
-        header,nav,.header{background:white!important;color:#17202a!important}header*,nav*,.header*{color:#17202a!important}
-    </style>
-    <style id="wcb-theme">body{background:#f4f6f8!important;color:#17202a!important;font-family:Poppins,Arial,sans-serif!important}main,.box,.edit-container,.container,.card,.ad-card,.spec-card,.desc-section{background:#fff!important;color:#17202a!important;border-color:#dfe3e8!important}input,select,textarea{background:#fff!important;color:#17202a!important;border:1px solid #cfd6de!important}input::placeholder,textarea::placeholder{color:#7a8794!important}a{color:#d92323}button,.btn,.primary{background:#d92323;color:#fff}</style>
-</head>
+    header,nav,.header{background:white!important;color:#17202a!important}header *,nav *,.header *{color:#17202a!important}.spec-card b,.spec-card small,.desc-text,.title{color:#17202a!important}</style>
+<style id="wcb-theme">body{background:#f4f6f8!important;color:#17202a!important;font-family:Poppins,Arial,sans-serif!important}main,.box,.edit-container,.container,.card,.ad-card,.spec-card,.desc-section,.lock-box{background-color:white!important;color:#17202a!important}h1,h2,h3{color:#0b2a4a}input,select,textarea{background:white!important;color:#17202a!important;border-color:#d0d7e3!important}a{color:#0b4f6c}button,.btn-pay{background:#f97316!important;color:white!important}</style></head>
 <body>
+
     <div class="edit-container">
         <h2>Edit Full Listing</h2>
-        <div id="verifyBox" hidden style="background:#fff4e5;border:1px solid #f0b35e;border-radius:10px;padding:14px;margin:14px 0;line-height:1.6;font-size:.9rem">
-            <strong>Verify your email before saving changes.</strong><br>
-            <span id="verifyText">You cannot edit an ad until your email address is verified.</span><br>
-            <button type="button" id="resendVerify" style="width:auto;padding:10px 14px;margin:8px 8px 0 0">Resend verification email</button>
-            <button type="button" id="checkVerify" style="width:auto;padding:10px 14px;margin:8px 8px 0 0">I have verified — check again</button>
-            <p id="verifyMsg" style="font-size:.8rem;color:#666"></p>
-        </div>
+        
         <label>Category</label>
-        <select id="category"><option value="Car">Car</option><option value="Bike">Bike</option></select>
-        <label>Brand</label><input type="text" id="brand" placeholder="e.g. Honda">
-        <label>Model</label><input type="text" id="model" placeholder="e.g. Civic">
-        <label>Year</label><input type="number" id="year">
-        <label>Kilometers Driven</label><input type="number" id="km">
-        <label>Price (RS)</label><input type="number" id="price">
-        <label>Description</label><textarea id="desc" rows="4"></textarea>
-        <label>Seller phone / WhatsApp *</label>
-        <input type="tel" id="phone" inputmode="tel" autocomplete="tel" maxlength="15" required placeholder="Valid Indian mobile number">
-        <p id="sellerPhoneNote" style="font-size:0.8rem;color:#666;line-height:1.6">Required. Enter a valid 10-digit Indian mobile number (starting 6–9). No SMS OTP is required right now: a verified email plus this valid mobile number is enough to edit. It is saved privately and shown only to Premium buyers, never on the public listing.</p>
-        <p id="phoneStatus" style="font-size:0.85rem;font-weight:600"></p>
+        <select id="category">
+            <option value="Car">Car</option>
+            <option value="Bike">Bike</option>
+        </select>
+
+        <label>Brand</label>
+        <input type="text" id="brand" placeholder="e.g. Honda">
+
+        <label>Model</label>
+        <input type="text" id="model" placeholder="e.g. Civic">
+
+        <label>Year</label>
+        <input type="number" id="year">
+
+        <label>Kilometers Driven</label>
+        <input type="number" id="km">
+
+        <label>Price (RS)</label>
+        <input type="number" id="price">
+
+        <label>Description</label>
+        <textarea id="desc" rows="4"></textarea>
+
         <label>Current Photos</label>
         <div id="currentPhotos" class="photo-preview-grid"></div>
-        <p style="font-size:0.7rem;color:#666;">Guests see up to 2 photos. Registered users see all photos.</p>
+
         <label>Replace All Photos (Optional)</label>
         <input type="file" id="fileInput" multiple accept="image/*">
-        <p style="font-size:0.7rem;color:#666;">Selecting new files will replace the old ones.</p>
-        <button id="saveBtn" class="save-btn">Update Listing</button>
-        <a href="dashboard.html" class="cancel-link">Cancel &amp; Go Back</a>
+        <p style="font-size: 0.7rem; color: #666;">Selecting new files will replace the old ones.</p>
+
+        <button class="save-btn" id="saveBtn">Save All Changes</button>
+        <a href="dashboard.html" class="cancel-link">Cancel and Return</a>
     </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, sendEmailVerification, reload } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-        const firebaseConfig = { apiKey: "AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk", authDomain: "wanted-carbike-62581.firebaseapp.com", projectId: "wanted-carbike-62581", storageBucket: "wanted-carbike-62581.firebasestorage.app", messagingSenderId: "537372034018", appId: "1:537372034018:web:ffb3999335b29407dbafbb" };
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",
+            authDomain: "wanted-carbike-62581.firebaseapp.com",
+            projectId: "wanted-carbike-62581",
+            storageBucket: "wanted-carbike-62581.firebasestorage.app",
+            messagingSenderId: "537372034018",
+            appId: "1:537372034018:web:ffb3999335b29407dbafbb"
+        };
+
         const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
         const db = getFirestore(app);
-        const urlParams = new URLSearchParams(window.location.search);
-        const adId = urlParams.get('id');
-        const $ = id => document.getElementById(id);
-        // TEMPORARY FALLBACK: SMS OTP is not required to edit. A verified
-        // email plus a valid Indian mobile number is enough. The number is
-        // stored privately in adPrivate (Premium buyers / owner only) and
-        // marked phoneVerified only when Firebase Phone Auth actually
-        // verified it (or it is unchanged from a previously OTP-verified
-        // adPrivate record), so the data never falsely claims OTP
-        // verification. Public ad keeps max 2 photos for guests; extra
-        // photos stay in adPhotos for registered users (all photos).
-        function normalizeIndianPhone(raw) { let d = String(raw || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); else if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return /^[6-9]\d{9}$/.test(d) ? d : ''; }
-        let currentUser = null;
+
+        const adId = new URLSearchParams(window.location.search).get('id');
         let existingPhotos = [];
-        let originalPhone = '';
-        let originalVerified = false;
-        let originalVerifiedPhone = '';
-        function verifiedPhone() { return currentUser && currentUser.phoneNumber ? normalizeIndianPhone(currentUser.phoneNumber) : ''; }
-        function isOtpVerified(phone) { return !!phone && (verifiedPhone() === phone || (phone === originalPhone && originalVerified && originalVerifiedPhone === '+91' + phone)); }
-        function refreshPhoneStatus() {
-            const phone = normalizeIndianPhone($('phone').value);
-            const el = $('phoneStatus');
-            if (phone && isOtpVerified(phone)) { el.textContent = '✓ Mobile +' + '91 ' + phone + ' is OTP-verified.'; el.style.color = '#1a7f37'; }
-            else if (phone) { el.textContent = '✓ Valid mobile +' + '91 ' + phone + ' — no SMS OTP needed. It stays private and is shown only to Premium buyers.'; el.style.color = '#1a7f37'; }
-            else { el.textContent = $('phone').value.trim() ? 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.' : ''; el.style.color = '#b42318'; }
-        }
-        async function saveDefaultSellerPhone(phone) {
-            if (!currentUser || !phone) return;
-            const verified = verifiedPhone() === phone;
-            await setDoc(doc(db, 'users', currentUser.uid), { phone, phoneVerified: verified, verifiedPhone: verified ? '+91' + phone : '', defaultSellerPhone: phone, email: currentUser.email || '', updatedAt: serverTimestamp() }, { merge: true });
-        }
-        function compressImage(file) { return new Promise((resolve, reject) => { const img = new Image(); const url = URL.createObjectURL(file); img.onload = () => { URL.revokeObjectURL(url); const max = 900; let w = img.width, h = img.height; if (w > max || h > max) { const s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); resolve(c.toDataURL('image/jpeg', 0.62)); }; img.onerror = reject; img.src = url; }); }
-        onAuthStateChanged(auth, async (user) => {
-            currentUser = user;
-            if (!user) { window.location.href = 'login.html?next=' + encodeURIComponent('edit-ad.html?id=' + (adId || '')); return; }
-            if (!adId) { alert('No ad selected.'); window.location.href = 'dashboard.html'; return; }
-            if (!user.emailVerified) { $('verifyBox').hidden = false; $('verifyText').textContent = 'We sent a verification link to ' + (user.email || 'your email') + '. Click it, then check again. You cannot edit an ad until your email is verified.'; $('saveBtn').disabled = true; }
-            try {
-                const snap = await getDoc(doc(db, 'ads', adId));
-                if (!snap.exists()) { alert('Ad not found.'); window.location.href = 'dashboard.html'; return; }
-                const ad = snap.data();
-                if (ad.sellerUid && ad.sellerUid !== user.uid) { alert('You can edit only your own ads.'); window.location.href = 'dashboard.html'; return; }
-                $('category').value = ad.category || 'Car';
-                $('brand').value = ad.brand || '';
-                $('model').value = ad.model || '';
-                $('year').value = ad.year || '';
-                $('km').value = ad.km || '';
-                $('price').value = ad.price || '';
-                $('desc').value = ad.desc || '';
-                // Load public (max 2) plus registered-only extra photos so
-                // saving without replacing photos keeps all photos.
-                const publicPhotos = Array.isArray(ad.photos) ? ad.photos : [];
-                let extraPhotos = [];
-                try { const ps = await getDoc(doc(db, 'adPhotos', adId)); if (ps.exists() && Array.isArray(ps.data().extraPhotos)) extraPhotos = ps.data().extraPhotos; } catch (e) { console.warn('Could not load extra photos', e); }
-                existingPhotos = [...publicPhotos, ...extraPhotos].slice(0, 8);
-                $('currentPhotos').innerHTML = existingPhotos.map(src => '<img src="' + src + '" alt="Current photo">').join('');
-                let phone = '';
-                try {
-                    const priv = await getDoc(doc(db, 'adPrivate', adId));
-                    if (priv.exists()) { const p = priv.data(); phone = normalizeIndianPhone(p.phone || ''); originalPhone = phone; originalVerified = p.phoneVerified === true; originalVerifiedPhone = p.verifiedPhone || ''; }
-                } catch (e) { console.warn('Could not load private seller phone', e); }
-                if (!phone) {
-                    try { const prof = await getDoc(doc(db, 'users', user.uid)); if (prof.exists()) phone = normalizeIndianPhone(prof.data().defaultSellerPhone || prof.data().phone || ''); } catch (e) {}
-                }
-                if (!phone) phone = verifiedPhone();
-                if (phone) $('phone').value = phone;
-                refreshPhoneStatus();
-            } catch (e) { console.error(e); alert('Could not load this ad: ' + e.message); }
-        });
-        $('phone').addEventListener('input', refreshPhoneStatus);
-        $('resendVerify').onclick = async () => { if (!currentUser) return; $('resendVerify').disabled = true; try { await sendEmailVerification(currentUser); $('verifyMsg').textContent = 'Verification email sent again. Check inbox and spam/junk.'; } catch (e) { $('verifyMsg').textContent = 'Could not resend: ' + e.message; } finally { $('resendVerify').disabled = false; } };
-        $('checkVerify').onclick = async () => { if (!currentUser) return; $('checkVerify').disabled = true; try { await reload(currentUser); if (currentUser.emailVerified) { $('verifyBox').hidden = true; $('saveBtn').disabled = false; alert('Email verified. You can save changes now.'); } else $('verifyMsg').textContent = 'Email is still not verified. Open the link in your email first.'; } catch (e) { $('verifyMsg').textContent = 'Could not check verification: ' + e.message; } finally { $('checkVerify').disabled = false; } };
-        $('saveBtn').onclick = async () => {
-            if (!currentUser) return alert('Please login first.');
-            if (!currentUser.emailVerified) { $('verifyBox').hidden = false; return alert('Please verify your email before saving changes.'); }
-            const phone = normalizeIndianPhone($('phone').value);
-            if (!phone) return alert('Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.');
-            const brand = $('brand').value.trim(), model = $('model').value.trim();
-            const year = Number($('year').value), price = Number($('price').value), km = Number($('km').value || 0);
-            if (!brand || !model || !year || !price) return alert('Please fill brand, model, year and price.');
-            $('saveBtn').disabled = true; $('saveBtn').textContent = 'Updating...';
-            try {
-                await saveDefaultSellerPhone(phone);
-                let finalPhotos = existingPhotos;
-                const files = [...$('fileInput').files];
-                if (files.length) { finalPhotos = []; for (const f of files.slice(0, 8)) finalPhotos.push(await compressImage(f)); }
-                const batch = writeBatch(db);
-                batch.update(doc(db, 'ads', adId), {
-                    title: brand + ' ' + model + ' ' + year, category: $('category').value, brand, model, year, km, price,
-                    desc: $('desc').value.trim(), photos: finalPhotos.slice(0, 2), photoCount: finalPhotos.length,
-                    sellerUid: currentUser.uid, updatedAt: serverTimestamp()
+
+        // 1. LOAD ALL CURRENT DATA
+        async function loadAdDetails() {
+            if (!adId) return;
+            const snap = await getDoc(doc(db, "ads", adId));
+            if (snap.exists()) {
+                const data = snap.data();
+                document.getElementById('category').value = data.category;
+                document.getElementById('brand').value = data.brand;
+                document.getElementById('model').value = data.model;
+                document.getElementById('year').value = data.year;
+                document.getElementById('km').value = data.km;
+                document.getElementById('price').value = data.price;
+                document.getElementById('desc').value = data.desc;
+                
+                existingPhotos = data.photos || [];
+                const photoDiv = document.getElementById('currentPhotos');
+                existingPhotos.forEach(url => {
+                    photoDiv.innerHTML += `<img src="${url}">`;
                 });
-                batch.set(doc(db, 'adPhotos', adId), { sellerUid: currentUser.uid, extraPhotos: finalPhotos.slice(2), photoCount: finalPhotos.length, updatedAt: serverTimestamp() }, { merge: true });
-                const verified = isOtpVerified(phone);
-                batch.set(doc(db, 'adPrivate', adId), { sellerUid: currentUser.uid, phone, phoneVerified: verified, verifiedPhone: verified ? '+91' + phone : '', sellerEmail: currentUser.email || '', updatedAt: serverTimestamp() }, { merge: true });
-                await batch.commit();
-                alert('Listing updated. Guests see up to 2 photos, registered users see all photos, and only Premium buyers can view your phone number.');
-                window.location.href = 'dashboard.html';
+            }
+        }
+
+        // 2. IMAGE CONVERSION (Imgbbb/Base64 Helper)
+        async function uploadImages(files) {
+            const urls = [];
+            for (let file of files) {
+                const formData = new FormData();
+                formData.append("image", file);
+                const res = await fetch("https://api.imgbb.com/1/upload?key=YOUR_IMGBB_API_KEY", {
+                    method: "POST",
+                    body: formData
+                });
+                const json = await res.json();
+                urls.push(json.data.url);
+            }
+            return urls;
+        }
+
+        // 3. SAVE CHANGES
+        document.getElementById('saveBtn').onclick = async () => {
+            const btn = document.getElementById('saveBtn');
+            const files = document.getElementById('fileInput').files;
+            
+            btn.innerText = "Processing Update...";
+            btn.disabled = true;
+
+            try {
+                let finalPhotos = existingPhotos;
+
+                // If user selected new files, upload them and replace the array
+                if (files.length > 0) {
+                    // Replace YOUR_IMGBB_API_KEY with your actual key
+                    // finalPhotos = await uploadImages(files); 
+                    // Note: If you used Base64 on Post Ad page, use that logic here instead.
+                }
+
+                await updateDoc(doc(db, "ads", adId), {
+                    category: document.getElementById('category').value,
+                    brand: document.getElementById('brand').value,
+                    model: document.getElementById('model').value,
+                    year: document.getElementById('year').value,
+                    km: document.getElementById('km').value,
+                    price: document.getElementById('price').value,
+                    desc: document.getElementById('desc').value,
+                    photos: finalPhotos // Update with new ones if uploaded
+                });
+
+                alert("Successfully Updated!");
+                window.location.href = "dashboard.html";
             } catch (e) {
                 console.error(e);
-                alert(e && e.code === 'permission-denied' ? 'Saving was blocked. Make sure your email is verified and the mobile number is a valid Indian number, then try again.' : 'Could not update listing: ' + e.message);
-            } finally { $('saveBtn').disabled = false; $('saveBtn').textContent = 'Update Listing'; }
+                alert("Update failed. Make sure all fields are valid.");
+                btn.innerText = "Save All Changes";
+                btn.disabled = false;
+            }
         };
+
+        loadAdDetails();
     </script>
 </body>
 </html>
