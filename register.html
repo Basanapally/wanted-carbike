@@ -19,8 +19,15 @@
 <body>
 
     <div class="card" id="regForm">
-        <h2>Register</h2>
+        <h2 id="regTitle">Register</h2>
+        <div style="display:flex;gap:8px;margin:10px 0">
+          <button type="button" id="typeUser" style="margin:0">Buyer / Seller</button>
+          <button type="button" id="typeDealer" style="margin:0;background:#e5e7eb!important;color:#17202a!important">🏪 Dealer</button>
+        </div>
+        <p id="dealerNote" class="hidden" style="font-size:.85rem">Car &amp; bike dealers: post each ad for <b>₹99 per ad</b>. Pay by QR, send screenshot on WhatsApp, ad goes live after approval.</p>
         <input type="text" id="regName" placeholder="Full Name">
+        <input type="text" id="regDealerName" class="hidden" placeholder="Dealership / Shop Name *">
+        <input type="text" id="regDealerCity" class="hidden" placeholder="Dealer City / Area *">
         <input type="tel" id="regPhone" placeholder="Phone Number">
         <input type="email" id="regEmail" placeholder="Email">
         <input type="password" id="regPass" placeholder="Password">
@@ -58,6 +65,18 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        let accountType = new URLSearchParams(location.search).get('type') === 'dealer' ? 'dealer' : 'user';
+        function setType(t){ accountType=t;
+            document.getElementById('dealerNote').classList.toggle('hidden', t!=='dealer');
+            document.getElementById('regDealerName').classList.toggle('hidden', t!=='dealer');
+            document.getElementById('regDealerCity').classList.toggle('hidden', t!=='dealer');
+            document.getElementById('regTitle').innerText = t==='dealer' ? 'Dealer Register' : 'Register';
+            document.getElementById('typeDealer').style.cssText = t==='dealer' ? 'margin:0' : 'margin:0;background:#e5e7eb!important;color:#17202a!important';
+            document.getElementById('typeUser').style.cssText = t==='user' ? 'margin:0' : 'margin:0;background:#e5e7eb!important;color:#17202a!important';
+        }
+        document.getElementById('typeUser').onclick=()=>setType('user');
+        document.getElementById('typeDealer').onclick=()=>setType('dealer');
+        setType(accountType);
         const regBtn = document.getElementById('regBtn');
         const checkVerifyBtn = document.getElementById('checkVerifyBtn');
         const resendBtn = document.getElementById('resendBtn');
@@ -70,8 +89,10 @@
             const email = document.getElementById('regEmail').value;
             const pass = document.getElementById('regPass').value;
 
-            if(!email || !pass || !name) {
-                alert("Please fill in all fields");
+            const dealerName = document.getElementById('regDealerName').value.trim();
+            const dealerCity = document.getElementById('regDealerCity').value.trim();
+            if(!email || !pass || !name || (accountType==='dealer' && (!dealerName || !dealerCity))) {
+                alert(accountType==='dealer' ? "Please fill all fields including dealership name and city" : "Please fill in all fields");
                 return;
             }
 
@@ -87,6 +108,9 @@
                     fullName: name,
                     phone: phone,
                     email: email,
+                    accountType: accountType,
+                    dealerName: accountType==='dealer' ? dealerName : '',
+                    dealerCity: accountType==='dealer' ? dealerCity : '',
                     createdAt: new Date()
                 });
 

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dealer Ad Payment ₹99 | Wanted CarBike</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Poppins,Arial,sans-serif;background:#f4f6f8;color:#17202a}
+.container{padding:40px 20px;text-align:center;max-width:500px;margin:0 auto}
+.card{background:white;border:2px solid #f97316;border-radius:20px;padding:30px;margin:20px 0;box-shadow:0 10px 30px rgba(249,115,22,.12)}
+.price{font-size:2.5rem;font-weight:700;color:#0b2a4a;margin:10px 0}
+.price span{font-size:1rem;color:#667085}
+.qr-section{background:white;padding:15px;border-radius:15px;display:inline-block;margin:20px 0;border:1px solid #d0d7e3}
+.qr-section img{width:200px;height:200px;display:block}
+.btn-pay{background:#25d366;color:white;border:none;padding:18px;width:100%;border-radius:12px;font-weight:700;font-size:1.1rem;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box}
+.back-link{display:block;margin-top:20px;color:#667085;text-decoration:none;font-size:.85rem}
+#adInfo{background:#fff7ed;border:1px solid #f97316;padding:12px;border-radius:8px;font-size:.9rem;text-align:left}
+</style>
+</head>
+<body>
+<div class="container">
+<h1 style="color:#0b2a4a">🏪 Dealer Ad Payment</h1>
+<p>Dealer ads are <b>₹99 per ad</b>. Your ad is saved and will go <b>live after admin approval</b> of your payment screenshot.</p>
+<div class="card">
+<div style="font-size:.8rem;color:#f97316;font-weight:700;text-transform:uppercase">Per Dealer Ad</div>
+<div class="price">₹99<span> / ad</span></div>
+<p id="adInfo">Loading your ad…</p>
+<hr style="border:0;border-top:1px solid #d0d7e3;margin:20px 0">
+<p style="font-size:.85rem;font-weight:700">STEP 1: Scan QR and pay ₹99</p>
+<div class="qr-section"><img src="QR.jpeg" alt="Payment QR"></div>
+<p style="font-size:.85rem;color:#667085;margin-bottom:15px">STEP 2: Send payment screenshot on WhatsApp for approval</p>
+<a href="#" id="whatsappBtn" class="btn-pay">SEND SCREENSHOT ON WHATSAPP</a>
+</div>
+<a href="dashboard.html" class="back-link">Go to My Dashboard</a>
+<a href="index.html" class="back-link">Return to Home</a>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",authDomain:"wanted-carbike-62581.firebaseapp.com",projectId:"wanted-carbike-62581",storageBucket:"wanted-carbike-62581.firebasestorage.app",messagingSenderId:"537372034018",appId:"1:537372034018:web:ffb3999335b29407dbafbb"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const adId=new URLSearchParams(location.search).get('adId')||'';
+onAuthStateChanged(auth,async user=>{
+  if(!user){location.href='login.html?type=dealer';return;}
+  let adText='Ad ID: '+adId;
+  try{
+    const s=await getDoc(doc(db,'ads',adId));
+    if(s.exists()){const a=s.data();
+      adText=`${a.brand||''} ${a.model||''} (${a.category||''}) — ₹${Number(a.price||0).toLocaleString('en-IN')}`;
+      document.getElementById('adInfo').innerHTML='<b>Your ad:</b> '+adText+'<br><b>Dealer:</b> '+(a.dealerName||'')+'<br><b>Status:</b> '+(a.status==='active'?'✅ Live':'⏳ Pending payment / approval — not live yet');
+    } else document.getElementById('adInfo').innerText='Ad not found. Please check your dashboard.';
+  }catch(e){document.getElementById('adInfo').innerText='Ad ID: '+adId;}
+  const msg=encodeURIComponent(`Hi Wanted CarBike!\n\nI am a dealer. I paid ₹99 for my ad.\nAd: ${adText}\nAd ID: ${adId}\nEmail: ${user.email}\n\n[Attached payment screenshot]\nPlease approve and make my ad live.`);
+  document.getElementById('whatsappBtn').href=`https://wa.me/919701718181?text=${msg}`;
+});
+</script>
+</body>
+</html>

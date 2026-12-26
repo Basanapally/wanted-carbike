@@ -108,6 +108,7 @@ setInterval(wcbApplyFilters,1200);
 
                 snap.forEach(doc => {
                     const data = doc.data();
+                    if (data.status && data.status !== 'active') return;
                     const adId = doc.id; // The ID for product-details.html?id=...
                     const photos = data.photos ? data.photos.map(url => `<img src="${url}">`).join('') : '<img src="https://via.placeholder.com/150">';
                     

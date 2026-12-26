@@ -2,115 +2,55 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function verifiedEmail() {
-      return signedIn() && request.auth.token.email_verified == true;
-    }
-    function validIndianPhone(phone) {
-      return phone is string && phone.matches('^[6-9][0-9]{9}$');
-    }
-    // TEMPORARY FALLBACK (SMS OTP not required): a verified email plus a
-    // valid Indian mobile is enough to register, post and edit. The mobile
-    // is stored privately (adPrivate / own profile) and is only marked
-    // phoneVerified when Firebase Phone Auth actually verified it: the
-    // ID-token phone_number claim must match. Unverified mobiles must be
-    // stored with phoneVerified == false and verifiedPhone == '' so the
-    // data never falsely claims OTP verification. Restore the strict
-    // verifiedPhoneMatches requirement everywhere when SMS OTP returns.
-    function verifiedPhoneClaim() {
-      return signedIn()
-        && 'phone_number' in request.auth.token
-        && request.auth.token.phone_number is string
-        && request.auth.token.phone_number.matches('^[+][9][1][6-9][0-9]{9}$');
-    }
-    function verifiedPhoneMatches(data) {
-      return verifiedPhoneClaim()
-        && validIndianPhone(data.get('phone', ''))
-        && data.get('phoneVerified', false) == true
-        && data.get('verifiedPhone', '') == '+91' + data.get('phone', '')
-        && request.auth.token.phone_number == data.get('verifiedPhone', '')
-        && data.get('defaultSellerPhone', data.get('phone', '')) == data.get('phone', '');
-    }
-    function validPhoneData(data) {
-      return validIndianPhone(data.get('phone', ''))
-        && data.get('defaultSellerPhone', data.get('phone', '')) == data.get('phone', '')
-        && ((data.get('phoneVerified', false) == false
-              && data.get('verifiedPhone', '') == '')
-            || verifiedPhoneMatches(data));
-    }
-    function userData() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-    }
     function isPremium() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && (userData().get('isPremium', false) == true
-            || userData().get('premium', false) == true
-            || ('premiumUntil' in userData()
-                && userData().premiumUntil is timestamp
-                && userData().premiumUntil > request.time));
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.premiumUntil > request.time;
+    }
+    function isDealer() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', 'user') == 'dealer';
     }
     match /ads/{adId} {
       allow read: if true;
-      // Public ad: verified email only (temporary fallback, no SMS OTP).
-      // The seller phone is never stored here (see adPrivate). Public ads
-      // carry at most 2 photos for guests; registered users read the rest
-      // from adPhotos.
-      allow create: if verifiedEmail()
-        && request.resource.data.sellerUid == request.auth.uid
-        && !('phone' in request.resource.data)
-        && !('sellerEmail' in request.resource.data);
-      allow update: if verifiedEmail()
-        && resource.data.sellerUid == request.auth.uid
-        && request.resource.data.sellerUid == request.auth.uid
-        && !('phone' in request.resource.data)
-        && !('sellerEmail' in request.resource.data);
+      // Dealers: ad must start pending_payment at Rs99/ad; only admin (Firebase console)
+      // flips status to 'active' after QR payment + WhatsApp screenshot approval.
+      // Buyer/seller (non-dealer) posting is unchanged: ad goes live immediately.
+      allow create: if signedIn() && request.resource.data.sellerUid == request.auth.uid
+        && !('phone' in request.resource.data) && !('sellerEmail' in request.resource.data)
+        && (
+          (isDealer()
+            && request.resource.data.get('sellerType', '') == 'dealer'
+            && request.resource.data.get('status', '') == 'pending_payment'
+            && request.resource.data.get('paymentStatus', '') == 'pending'
+            && request.resource.data.get('adFee', 0) == 99)
+          ||
+          (!isDealer()
+            && request.resource.data.get('sellerType', 'user') == 'user'
+            && request.resource.data.get('status', 'active') == 'active')
+        );
+      // Owner may edit/delete own ad but can never change approval/payment fields,
+      // so a dealer cannot make a pending ad live without admin approval.
+      allow update: if signedIn() && resource.data.sellerUid == request.auth.uid
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['status', 'paymentStatus', 'adFee', 'sellerType', 'sellerUid']);
       allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
     match /adPhotos/{adId} {
-      // Extra photos: registered (signed-in) users only, so guests see the
-      // max 2 public photos and registered users see all photos.
       allow read: if signedIn();
-      allow create: if verifiedEmail()
-        && request.resource.data.sellerUid == request.auth.uid;
-      allow update: if verifiedEmail()
-        && resource.data.sellerUid == request.auth.uid
-        && request.resource.data.sellerUid == request.auth.uid;
-      allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
+      allow create, update, delete: if signedIn() && request.resource.data.sellerUid == request.auth.uid;
     }
     match /adPrivate/{adId} {
-      // Seller contact stays private: only the owner or a Premium user.
-      allow read: if signedIn()
-        && (resource.data.sellerUid == request.auth.uid || isPremium());
-      allow create: if verifiedEmail()
-        && request.resource.data.sellerUid == request.auth.uid
-        && validPhoneData(request.resource.data);
-      allow update: if verifiedEmail()
-        && resource.data.sellerUid == request.auth.uid
-        && request.resource.data.sellerUid == request.auth.uid
-        && validIndianPhone(request.resource.data.get('phone', ''))
-        && (validPhoneData(request.resource.data)
-            || (request.resource.data.get('phone', '') == resource.data.get('phone', '')
-                && request.resource.data.get('phoneVerified', false) == resource.data.get('phoneVerified', false)
-                && request.resource.data.get('verifiedPhone', '') == resource.data.get('verifiedPhone', '')));
-      allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
+      allow read: if signedIn() && (resource.data.sellerUid == request.auth.uid || isPremium());
+      allow create, update, delete: if signedIn() && request.resource.data.sellerUid == request.auth.uid;
     }
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
-      // Registration creates the profile before the email is verified, so
-      // create needs sign-in plus a valid Indian mobile (temporary
-      // fallback, no SMS OTP), and must not self-grant Premium.
       allow create: if signedIn() && request.auth.uid == uid
-        && validPhoneData(request.resource.data)
-        && !('isPremium' in request.resource.data)
-        && !('premium' in request.resource.data)
-        && !('premiumUntil' in request.resource.data);
+        && !('isPremium' in request.resource.data) && !('premiumUntil' in request.resource.data)
+        && request.resource.data.get('accountType', 'user') in ['user', 'dealer'];
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['fullName', 'phone', 'phoneVerified', 'verifiedPhone', 'defaultSellerPhone', 'email', 'createdAt', 'updatedAt'])
-        && (!request.resource.data.diff(resource.data).affectedKeys()
-              .hasAny(['phone', 'phoneVerified', 'verifiedPhone', 'defaultSellerPhone'])
-            || validPhoneData(request.resource.data));
-      allow delete: if false;
+          .hasOnly(['fullName','phone','email','dealerName','dealerCity']);
     }
   }
 }

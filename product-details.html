@@ -99,6 +99,10 @@ async function loadVehicleData() {
 
         if (snap.exists()) {
             const data = snap.data();
+            if (data.status && data.status !== 'active' && (!currentUser || currentUser.uid !== data.sellerUid)) {
+                document.getElementById('detailsPage').innerHTML = "This ad is not live yet.";
+                return;
+            }
             let allPhotos = data.photos || [];
             let sellerPhone = null;
             if(currentUser){try{const ph=await getDoc(doc(db,"adPhotos",adId));if(ph.exists())allPhotos=allPhotos.concat(ph.data().extraPhotos||[]);}catch(e){}}

@@ -90,16 +90,16 @@
                  const data = userDoc.data();
                  document.getElementById('userName').innerText = data.fullName || "User";
                  document.getElementById('userEmail').innerText = user.email;
-                 document.getElementById('statusBadge').innerHTML = data.isPremium ? 
-                    `<span class="status-badge premium">⭐ Premium</span>` : 
-                    `<span class="status-badge standard">Standard</span>`;
+                 document.getElementById('statusBadge').innerHTML =
+                    (data.accountType==='dealer' ? `<span class="status-badge premium">🏪 Dealer${data.dealerName?' — '+data.dealerName:''}</span> ` : '') +
+                    (data.isPremium ? `<span class="status-badge premium">⭐ Premium</span>` : `<span class="status-badge standard">Standard</span>`);
             }
 
             // 2. Load Ads
-            renderAllAds(user.email);
+            renderAllAds(user);
         });
 
-        async function renderAllAds(loggedInEmail) {
+        async function renderAllAds(currentUser) {
             const container = document.getElementById('allAdsContainer');
             const loader = document.getElementById('loader');
 
@@ -115,7 +115,7 @@
 
                 snap.forEach((adDoc) => {
                     const ad = adDoc.data();
-                    const isOwner = ad.sellerEmail === loggedInEmail;
+                    const isOwner = ad.sellerUid === currentUser.uid || ad.sellerEmail === currentUser.email;
                     
                     const row = document.createElement('div');
                     row.className = `ad-row ${isOwner ? 'my-ad-tag' : ''}`;
@@ -127,11 +127,13 @@
                             <h4 style="margin:0;">
                                 ${ad.brand} ${ad.model} 
                                 ${isOwner ? '<span class="owner-label">YOUR AD</span>' : ''}
+                                ${ad.status==='pending_payment' ? '<span class="owner-label">⏳ PENDING PAYMENT / APPROVAL — NOT LIVE</span>' : ''}
                             </h4>
                             <small style="color:#888;">Price: RS ${Number(ad.price).toLocaleString()}</small>
                         </div>
                         <div style="display:flex; gap:10px; align-items:center;">
                             <a href="product-details.html?id=${adDoc.id}" class="btn-view">View</a>
+                            ${isOwner && ad.status==='pending_payment' ? `<a href="dealer-pay.html?adId=${adDoc.id}" class="btn-edit">Pay ₹99</a>` : ''}
                             ${isOwner ? `
                                 <a href="edit-ad.html?id=${adDoc.id}" class="btn-edit">Edit</a>
                                 <button class="btn-delete" onclick="handleDelete('${adDoc.id}')">Delete</button>
