@@ -9,23 +9,149 @@
 <label>Description</label><textarea id="desc" rows="4" placeholder="Condition, service history, tyres, battery, reason for selling, documents clear or loan status"></textarea>
 <label>Photos * (add at least 1, best 4–8 real photos)</label><input id="photos" type="file" multiple accept="image/*">
 <p class="note">Front, back, side, interior/dashboard and odometer photos help buyers trust your ad.</p>
+<p class="note" id="verifyBanner" style="display:none;background:#fff7ed;border:1px solid #f97316;padding:12px;border-radius:8px">📧 <b>Verify your email first.</b> <span id="verifyText">Posting needs a verified email. Click the verification link sent to your email, then refresh this page.</span> <button type="button" id="resendVerifyBtn" style="width:auto;padding:8px 14px;margin:8px 0 0">Resend verification email</button></p>
 <p class="note hidden" id="dealerBanner" style="display:none;background:#fff7ed;border:1px solid #f97316;padding:12px;border-radius:8px">🏪 <b>Dealer ad: ₹99 per ad.</b> Submit the ad, pay ₹99 by QR, send payment screenshot on WhatsApp. Your ad goes live after admin approval.</p>
 <button id="postBtn">Post My Vehicle</button><p class="note" style="text-align:center"><a href="dashboard.html">Back to Dashboard</a> · <a href="safety.html">Safety Tips</a></p></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import {getFirestore,collection,addDoc,doc,setDoc,getDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,sendEmailVerification} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,getDoc,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",authDomain:"wanted-carbike-62581.firebaseapp.com",projectId:"wanted-carbike-62581",storageBucket:"wanted-carbike-62581.firebasestorage.app",messagingSenderId:"537372034018",appId:"1:537372034018:web:ffb3999335b29407dbafbb"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);let user=null,profile={};
-onAuthStateChanged(auth,async u=>{user=u;if(!u){alert('Please login first to post your vehicle.');location.href='login.html';return;}
-try{const s=await getDoc(doc(db,'users',u.uid));profile=s.exists()?s.data():{};}catch(e){}
-if(profile.accountType==='dealer'){document.getElementById('dealerBanner').style.display='block';document.getElementById('postBtn').innerText='Submit Dealer Ad — Pay ₹99';}});
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+let user=null,profile={};
+const postBtn=document.getElementById('postBtn');
+const defaultBtnText=()=>profile.accountType==='dealer'?'Submit Dealer Ad — Pay ₹99':'Post My Vehicle';
+
+// Finish profile creation if registration was interrupted (same self-heal
+// as dashboard), so dealer accounts are recognised correctly here.
+async function loadOrCreateProfile(u){
+  const ref=doc(db,'users',u.uid);
+  const snap=await getDoc(ref);
+  if(snap.exists())return snap.data();
+  let pending={};
+  try{pending=JSON.parse(localStorage.getItem('wcbPendingProfile')||'{}');}catch(e){}
+  const created={
+    fullName:pending.fullName||u.displayName||(u.email||'User').split('@')[0],
+    phone:pending.phone||'',
+    email:u.email,
+    accountType:pending.accountType==='dealer'?'dealer':'user',
+    dealerName:pending.dealerName||'',
+    dealerCity:pending.dealerCity||'',
+    createdAt:serverTimestamp()
+  };
+  await setDoc(ref,created);
+  try{localStorage.removeItem('wcbPendingProfile');}catch(e){}
+  return created;
+}
+
+onAuthStateChanged(auth,async u=>{
+  user=u;
+  if(!u){alert('Please login first to post your vehicle.');location.href='login.html';return;}
+  if(!u.emailVerified){
+    document.getElementById('verifyBanner').style.display='block';
+    document.getElementById('resendVerifyBtn').onclick=async()=>{
+      try{
+        await sendEmailVerification(u);
+        document.getElementById('verifyText').innerText='Verification email resent to '+u.email+'. Click the link, then refresh this page.';
+      }catch(e){
+        document.getElementById('verifyText').innerText='Could not resend right now ('+(e.code||e.message)+'). Please wait a few minutes and try again.';
+      }
+    };
+  }
+  try{profile=await loadOrCreateProfile(u);}catch(e){console.error('Profile load failed:',e);profile={};}
+  if(profile.phone&&!document.getElementById('phone').value)document.getElementById('phone').value=profile.phone;
+  if(profile.accountType==='dealer'){
+    document.getElementById('dealerBanner').style.display='block';
+    postBtn.innerText=defaultBtnText();
+  }
+});
+
 const val=id=>document.getElementById(id).value.trim();
-function readPhoto(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
-document.getElementById('postBtn').onclick=async()=>{const btn=document.getElementById('postBtn');const files=[...document.getElementById('photos').files].slice(0,8);
-if(!user)return;if(!val('brand')||!val('model')||!val('year')||!val('km')||!val('price')||!val('city')||!val('phone')||files.length===0){alert('Please fill all required fields and add at least 1 photo.');return;}
-btn.disabled=true;btn.innerText='Posting...';
-try{const photos=[];for(const f of files)photos.push(await readPhoto(f));
-const adRef=await addDoc(collection(db,'ads'),{category:val('category'),brand:val('brand'),model:val('model'),year:Number(val('year')),km:Number(val('km')),price:Number(val('price')),city:val('city'),location:val('city'),fuel:val('fuel'),transmission:val('transmission'),owner:val('owner'),insurance:val('insurance'),desc:val('desc'),photos:photos.slice(0,2),photoCount:photos.length,sellerUid:user.uid,postedAt:serverTimestamp(),sellerType:profile.accountType==='dealer'?'dealer':'user',dealerName:profile.accountType==='dealer'?(profile.dealerName||''):'' ,status:profile.accountType==='dealer'?'pending_payment':'active',paymentStatus:profile.accountType==='dealer'?'pending':'not_required',adFee:profile.accountType==='dealer'?99:0});await setDoc(doc(db,'adPhotos',adRef.id),{extraPhotos:photos.slice(2),sellerUid:user.uid});await setDoc(doc(db,'adPrivate',adRef.id),{phone:val('phone'),sellerEmail:user.email,sellerUid:user.uid});
-if(profile.accountType==='dealer'){alert('Dealer ad submitted. Pay ₹99 and send screenshot on WhatsApp — ad goes live after approval.');location.href='dealer-pay.html?adId='+adRef.id;}else{alert('Your vehicle ad is posted successfully!');location.href='dashboard.html';}}catch(e){console.error(e);alert('Posting failed. Please try smaller photos or contact support on WhatsApp +91 97017 18181.');btn.disabled=false;btn.innerText='Post My Vehicle';}};
+function normalisePhone(raw){
+  let phone=(raw||'').replace(/\D/g,'');
+  if(phone.length===12&&phone.startsWith('91'))phone=phone.slice(2);
+  if(phone.length===11&&phone.startsWith('0'))phone=phone.slice(1);
+  return phone;
+}
+// Photos are stored as base64 in Firestore (1 MB document limit), so
+// resize/compress every photo before saving. Without this, normal phone
+// photos make posting fail.
+function readPhoto(file){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      const maxSide=1280;
+      const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.width*scale));
+      canvas.height=Math.max(1,Math.round(img.height*scale));
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      res(canvas.toDataURL('image/jpeg',0.8));
+    };
+    img.onerror=rej;
+    img.src=url;
+  });
+}
+
+postBtn.onclick=async()=>{
+  const files=[...document.getElementById('photos').files].slice(0,8);
+  if(!user)return;
+  if(!user.emailVerified){
+    alert('Please verify your email first. Click the verification link sent to '+user.email+', then refresh this page.');
+    document.getElementById('verifyBanner').style.display='block';
+    return;
+  }
+  if(!val('brand')||!val('model')||!val('year')||!val('km')||!val('price')||!val('city')||!val('phone')||files.length===0){
+    alert('Please fill all required fields and add at least 1 photo.');
+    return;
+  }
+  const phone=normalisePhone(val('phone'));
+  if(!/^[6-9]\d{9}$/.test(phone)){
+    alert('Please enter a valid 10-digit mobile number.');
+    return;
+  }
+  const isDealer=profile.accountType==='dealer';
+  postBtn.disabled=true;postBtn.innerText='Posting...';
+  try{
+    const photos=[];
+    for(const f of files)photos.push(await readPhoto(f));
+    // One atomic batch: ad + extra photos + private contact are saved
+    // together, so a failure cannot leave a half-posted ad.
+    const adRef=doc(collection(db,'ads'));
+    const batch=writeBatch(db);
+    batch.set(adRef,{
+      category:val('category'),brand:val('brand'),model:val('model'),
+      year:Number(val('year')),km:Number(val('km')),price:Number(val('price')),
+      city:val('city'),location:val('city'),fuel:val('fuel'),
+      transmission:val('transmission'),owner:val('owner'),insurance:val('insurance'),
+      desc:val('desc'),photos:photos.slice(0,2),photoCount:photos.length,
+      sellerUid:user.uid,postedAt:serverTimestamp(),
+      sellerType:isDealer?'dealer':'user',
+      dealerName:isDealer?(profile.dealerName||''):'',
+      status:isDealer?'pending_payment':'active',
+      paymentStatus:isDealer?'pending':'not_required',
+      adFee:isDealer?99:0
+    });
+    batch.set(doc(db,'adPhotos',adRef.id),{extraPhotos:photos.slice(2),sellerUid:user.uid});
+    batch.set(doc(db,'adPrivate',adRef.id),{phone:phone,sellerEmail:user.email,sellerUid:user.uid});
+    await batch.commit();
+    if(isDealer){
+      alert('Dealer ad submitted. Pay ₹99 and send screenshot on WhatsApp — ad goes live after approval.');
+      location.href='dealer-pay.html?adId='+adRef.id;
+    }else{
+      alert('Your vehicle ad is posted successfully!');
+      location.href='dashboard.html';
+    }
+  }catch(e){
+    console.error(e);
+    if(e.code==='permission-denied'){
+      alert('Posting was blocked by permissions. Please make sure your email is verified, then login again and retry. If it still fails, contact support on WhatsApp +91 97017 18181.');
+    }else{
+      alert('Posting failed ('+(e.code||e.message)+'). Please try smaller photos or contact support on WhatsApp +91 97017 18181.');
+    }
+    postBtn.disabled=false;postBtn.innerText=defaultBtnText();
+  }
+};
 </script></body></html>

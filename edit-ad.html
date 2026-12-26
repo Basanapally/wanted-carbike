@@ -67,6 +67,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -79,7 +80,13 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
         const db = getFirestore(app);
+        let currentUser = null, adOwnerUid = null;
+        onAuthStateChanged(auth, (u) => {
+            currentUser = u;
+            if (!u) { alert('Please login first to edit your ad.'); window.location.href = 'login.html'; }
+        });
 
         const adId = new URLSearchParams(window.location.search).get('id');
         let existingPhotos = [];
@@ -90,6 +97,7 @@
             const snap = await getDoc(doc(db, "ads", adId));
             if (snap.exists()) {
                 const data = snap.data();
+                adOwnerUid = data.sellerUid || null;
                 document.getElementById('category').value = data.category;
                 document.getElementById('brand').value = data.brand;
                 document.getElementById('model').value = data.model;
@@ -127,6 +135,8 @@
             const btn = document.getElementById('saveBtn');
             const files = document.getElementById('fileInput').files;
             
+            if (!currentUser) { alert('Please login first to edit your ad.'); window.location.href = 'login.html'; return; }
+            if (adOwnerUid && adOwnerUid !== currentUser.uid) { alert('This ad belongs to another account.'); return; }
             btn.innerText = "Processing Update...";
             btn.disabled = true;
 
@@ -144,9 +154,9 @@
                     category: document.getElementById('category').value,
                     brand: document.getElementById('brand').value,
                     model: document.getElementById('model').value,
-                    year: document.getElementById('year').value,
-                    km: document.getElementById('km').value,
-                    price: document.getElementById('price').value,
+                    year: Number(document.getElementById('year').value),
+                    km: Number(document.getElementById('km').value),
+                    price: Number(document.getElementById('price').value),
                     desc: document.getElementById('desc').value,
                     photos: finalPhotos // Update with new ones if uploaded
                 });
@@ -155,7 +165,7 @@
                 window.location.href = "dashboard.html";
             } catch (e) {
                 console.error(e);
-                alert("Update failed. Make sure all fields are valid.");
+                alert("Update failed (" + (e.code || e.message) + "). Make sure you are logged in with the account that posted this ad.");
                 btn.innerText = "Save All Changes";
                 btn.disabled = false;
             }

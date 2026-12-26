@@ -1,24 +1,60 @@
 rules_version = '2';
+// Wanted CarBike Firestore rules — project wanted-carbike-62581
+//
+// IMPORTANT: committing this file to GitHub does NOT change live security.
+// These rules must also be published in the Firebase console:
+//   Firebase console -> wanted-carbike-62581 -> Firestore Database -> Rules
+//   -> paste this file -> Publish
+// Until that is done, the old live rules keep applying (registration
+// profile writes and ad posting were failing with
+// "Missing or insufficient permissions" under the old rules).
+//
+// Flow these rules support:
+//   1. Register: auth account + users/{uid} profile can be created BEFORE
+//      email verification (otherwise verification can never complete).
+//   2. Post ad: requires a verified email (business rule) + valid
+//      10-digit Indian mobile stored privately in adPrivate.
+//   3. Dealer ads start pending_payment at Rs99/ad; only admin (console)
+//      flips status to 'active' after QR payment + WhatsApp approval.
+//   4. Boost Rs99/7 days: owner may only request (boostStatus 'pending');
+//      only admin sets boostedUntil. No self-boosting, no self-activation.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function emailVerified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function profileExists() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
     function isPremium() {
-      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.premiumUntil > request.time;
+      // .get() with a default: users without premiumUntil must not error.
+      return profileExists()
+        && myProfile().get('premiumUntil', request.time) > request.time;
     }
     function isDealer() {
-      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', 'user') == 'dealer';
+      return profileExists()
+        && myProfile().get('accountType', 'user') == 'dealer';
     }
+
     match /ads/{adId} {
+      // Public listings. Seller phone/email are never stored here
+      // (see adPrivate); pending dealer ads carry no contact data and
+      // are filtered out of public pages by the site code.
       allow read: if true;
-      // Dealers: ad must start pending_payment at Rs99/ad; only admin (Firebase console)
-      // flips status to 'active' after QR payment + WhatsApp screenshot approval.
-      // Buyer/seller (non-dealer) posting is unchanged: ad goes live immediately.
-      allow create: if signedIn() && request.resource.data.sellerUid == request.auth.uid
-        && !('phone' in request.resource.data) && !('sellerEmail' in request.resource.data)
-        && !('boostedUntil' in request.resource.data) && !('boostStatus' in request.resource.data)
-        && !('boostFee' in request.resource.data) && !('boostDays' in request.resource.data)
+
+      allow create: if emailVerified()
+        && request.resource.data.sellerUid == request.auth.uid
+        && !('phone' in request.resource.data)
+        && !('sellerEmail' in request.resource.data)
+        && !('boostedUntil' in request.resource.data)
+        && !('boostStatus' in request.resource.data)
+        && !('boostFee' in request.resource.data)
+        && !('boostDays' in request.resource.data)
         && (
           (isDealer()
             && request.resource.data.get('sellerType', '') == 'dealer'
@@ -28,17 +64,15 @@ service cloud.firestore {
           ||
           (!isDealer()
             && request.resource.data.get('sellerType', 'user') == 'user'
-            && request.resource.data.get('status', 'active') == 'active')
+            && request.resource.data.get('status', 'active') == 'active'
+            && request.resource.data.get('paymentStatus', 'not_required') == 'not_required'
+            && request.resource.data.get('adFee', 0) == 0)
         );
-      // Owner may edit/delete own ad but can never change approval/payment/boost
-      // fields, so a dealer cannot make a pending ad live, and no seller/dealer
-      // can boost their own ad, without admin approval.
-      // Boost Ad (Rs99 / 7 days): owner of a live ad may only REQUEST a boost
-      // (boostStatus 'pending'). After QR payment + WhatsApp screenshot, admin
-      // approves in the Firebase console by setting boostedUntil to a timestamp
-      // 7 days ahead (extend from current boostedUntil if renewing early) and
-      // boostStatus to 'active'. Listings pin ads with boostedUntil in the
-      // future first with a Featured badge; expiry is automatic by date.
+
+      // Owner may edit own ad but can never change approval/payment/boost
+      // fields, except requesting a boost (pending Rs99 / 7 days) on a
+      // live ad. Admin approves boost in the console by setting
+      // boostedUntil 7 days ahead and boostStatus 'active'.
       allow update: if signedIn() && resource.data.sellerUid == request.auth.uid
         && (
           !request.resource.data.diff(resource.data).affectedKeys()
@@ -53,24 +87,57 @@ service cloud.firestore {
             && request.resource.data.get('boostFee', 0) == 99
             && request.resource.data.get('boostDays', 0) == 7)
         );
+
       allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
+
     match /adPhotos/{adId} {
+      // Extra photos (beyond the 2 public ones) for registered users.
       allow read: if signedIn();
-      allow create, update, delete: if signedIn() && request.resource.data.sellerUid == request.auth.uid;
+      allow create: if emailVerified()
+        && request.resource.data.sellerUid == request.auth.uid;
+      // Update/delete check the EXISTING owner too, so nobody can
+      // overwrite or delete another seller's photos.
+      allow update: if signedIn()
+        && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.sellerUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
+
     match /adPrivate/{adId} {
-      allow read: if signedIn() && (resource.data.sellerUid == request.auth.uid || isPremium());
-      allow create, update, delete: if signedIn() && request.resource.data.sellerUid == request.auth.uid;
+      // Seller contact: owner or Premium users only.
+      allow read: if signedIn()
+        && (resource.data.sellerUid == request.auth.uid || isPremium());
+      allow create: if emailVerified()
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.get('phone', '').matches('^[6-9][0-9]{9}$');
+      allow update: if signedIn()
+        && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.get('phone', '').matches('^[6-9][0-9]{9}$');
+      allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
+
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
+
+      // Profile creation is allowed before email verification; the
+      // verification email is sent after this write. Premium fields can
+      // never be self-granted; email must match the auth account.
       allow create: if signedIn() && request.auth.uid == uid
-        && !('isPremium' in request.resource.data) && !('premiumUntil' in request.resource.data)
-        && request.resource.data.get('accountType', 'user') in ['user', 'dealer'];
+        && !('isPremium' in request.resource.data)
+        && !('premiumUntil' in request.resource.data)
+        && request.resource.data.get('accountType', 'user') in ['user', 'dealer']
+        && request.resource.data.get('email', request.auth.token.email)
+             == request.auth.token.email;
+
+      // Profile edits only. accountType/premium fields are admin-only,
+      // so a customer cannot convert to dealer or grant Premium here.
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['fullName','phone','email','dealerName','dealerCity']);
+             .hasOnly(['fullName', 'phone', 'email', 'dealerName', 'dealerCity'])
+        && request.resource.data.get('email', request.auth.token.email)
+             == request.auth.token.email;
     }
   }
 }

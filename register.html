@@ -50,7 +50,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",
@@ -84,9 +84,12 @@
 
         // --- STEP 1: HANDLE REGISTRATION ---
         regBtn.onclick = async () => {
-            const name = document.getElementById('regName').value;
-            const phone = document.getElementById('regPhone').value;
-            const email = document.getElementById('regEmail').value;
+            const name = document.getElementById('regName').value.trim();
+            // Normalise to a valid 10-digit Indian mobile (drop +91 / 0 prefix).
+            let phone = document.getElementById('regPhone').value.replace(/\D/g, '');
+            if (phone.length === 12 && phone.startsWith('91')) phone = phone.slice(2);
+            if (phone.length === 11 && phone.startsWith('0')) phone = phone.slice(1);
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
             const pass = document.getElementById('regPass').value;
 
             const dealerName = document.getElementById('regDealerName').value.trim();
@@ -95,24 +98,47 @@
                 alert(accountType==='dealer' ? "Please fill all fields including dealership name and city" : "Please fill in all fields");
                 return;
             }
+            if(!/^[6-9]\d{9}$/.test(phone)) {
+                alert("Please enter a valid 10-digit mobile number");
+                return;
+            }
+            if(pass.length < 6) {
+                alert("Password must be at least 6 characters");
+                return;
+            }
+
+            const profile = {
+                fullName: name,
+                phone: phone,
+                email: email,
+                accountType: accountType,
+                dealerName: accountType==='dealer' ? dealerName : '',
+                dealerCity: accountType==='dealer' ? dealerCity : ''
+            };
+            // Keep a copy so dashboard/post-ad can finish profile creation
+            // if the Firestore write below is interrupted.
+            try { localStorage.setItem('wcbPendingProfile', JSON.stringify(profile)); } catch(e) {}
 
             try {
                 regBtn.disabled = true;
                 regBtn.innerText = "Creating...";
 
-                // Create User
+                // Create auth account
                 const cred = await createUserWithEmailAndPassword(auth, email, pass);
 
-                // Save User Info to Firestore (Profile creation)
-                await setDoc(doc(db, "users", cred.user.uid), {
-                    fullName: name,
-                    phone: phone,
-                    email: email,
-                    accountType: accountType,
-                    dealerName: accountType==='dealer' ? dealerName : '',
-                    dealerCity: accountType==='dealer' ? dealerCity : '',
-                    createdAt: new Date()
-                });
+                // Save profile. Rules allow this before email verification.
+                // If it still fails, do NOT abandon the account: verification
+                // email is sent anyway and the profile is completed
+                // automatically on first dashboard visit (self-heal).
+                try {
+                    await setDoc(doc(db, "users", cred.user.uid), {
+                        ...profile,
+                        createdAt: serverTimestamp()
+                    });
+                    try { localStorage.removeItem('wcbPendingProfile'); } catch(e) {}
+                } catch (profileErr) {
+                    console.error('Profile save failed, will retry on dashboard:', profileErr);
+                }
 
                 // Trigger Verification Email
                 await sendEmailVerification(cred.user);
@@ -125,7 +151,16 @@
             } catch (e) {
                 regBtn.disabled = false;
                 regBtn.innerText = "Create Account";
-                alert(e.message);
+                if (e.code === 'auth/email-already-in-use') {
+                    alert("This email is already registered. Please login instead.");
+                    window.location.href = "login.html";
+                } else if (e.code === 'auth/invalid-email') {
+                    alert("Please enter a valid email address.");
+                } else if (e.code === 'auth/weak-password') {
+                    alert("Password must be at least 6 characters.");
+                } else {
+                    alert(e.message);
+                }
             }
         };
 

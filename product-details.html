@@ -106,7 +106,7 @@ async function loadVehicleData() {
             let allPhotos = data.photos || [];
             let sellerPhone = null;
             if(currentUser){try{const ph=await getDoc(doc(db,"adPhotos",adId));if(ph.exists())allPhotos=allPhotos.concat(ph.data().extraPhotos||[]);}catch(e){}}
-            if(isPremium){try{const pr=await getDoc(doc(db,"adPrivate",adId));if(pr.exists())sellerPhone=pr.data().phone;}catch(e){}}
+            if(isPremium||(currentUser&&currentUser.uid===data.sellerUid)){try{const pr=await getDoc(doc(db,"adPrivate",adId));if(pr.exists())sellerPhone=pr.data().phone;}catch(e){}}
             const photos = currentUser ? allPhotos : allPhotos.slice(0,2);
             const galleryHtml = photos.length > 0 
                 ? photos.map(url => `<img src="${url}">`).join('')

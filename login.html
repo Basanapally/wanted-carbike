@@ -90,9 +90,12 @@
                 loginBtn.innerText = "Login Now";
                 loginBtn.disabled = false;
                 
-                let errorMsg = "Login failed.";
-                if (error.code === 'auth/user-not-found') errorMsg = "No user found with this email.";
-                if (error.code === 'auth/wrong-password') errorMsg = "Incorrect password.";
+                let errorMsg = "Login failed. Please check your email and password.";
+                if (error.code === 'auth/user-not-found') errorMsg = "No account found with this email. Please register first.";
+                if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential' || error.code === 'auth/invalid-login-credentials') errorMsg = "Incorrect email or password. If you just registered, use the password you created.";
+                if (error.code === 'auth/invalid-email') errorMsg = "Please enter a valid email address.";
+                if (error.code === 'auth/too-many-requests') errorMsg = "Too many attempts. Please wait a few minutes and try again.";
+                if (error.code === 'auth/network-request-failed') errorMsg = "Network error. Please check your internet and try again.";
                 
                 alert(errorMsg);
                 console.error(error.message);
