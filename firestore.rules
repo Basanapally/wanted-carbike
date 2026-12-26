@@ -17,6 +17,8 @@ service cloud.firestore {
       // Buyer/seller (non-dealer) posting is unchanged: ad goes live immediately.
       allow create: if signedIn() && request.resource.data.sellerUid == request.auth.uid
         && !('phone' in request.resource.data) && !('sellerEmail' in request.resource.data)
+        && !('boostedUntil' in request.resource.data) && !('boostStatus' in request.resource.data)
+        && !('boostFee' in request.resource.data) && !('boostDays' in request.resource.data)
         && (
           (isDealer()
             && request.resource.data.get('sellerType', '') == 'dealer'
@@ -28,11 +30,29 @@ service cloud.firestore {
             && request.resource.data.get('sellerType', 'user') == 'user'
             && request.resource.data.get('status', 'active') == 'active')
         );
-      // Owner may edit/delete own ad but can never change approval/payment fields,
-      // so a dealer cannot make a pending ad live without admin approval.
+      // Owner may edit/delete own ad but can never change approval/payment/boost
+      // fields, so a dealer cannot make a pending ad live, and no seller/dealer
+      // can boost their own ad, without admin approval.
+      // Boost Ad (Rs99 / 7 days): owner of a live ad may only REQUEST a boost
+      // (boostStatus 'pending'). After QR payment + WhatsApp screenshot, admin
+      // approves in the Firebase console by setting boostedUntil to a timestamp
+      // 7 days ahead (extend from current boostedUntil if renewing early) and
+      // boostStatus to 'active'. Listings pin ads with boostedUntil in the
+      // future first with a Featured badge; expiry is automatic by date.
       allow update: if signedIn() && resource.data.sellerUid == request.auth.uid
-        && !request.resource.data.diff(resource.data).affectedKeys()
-             .hasAny(['status', 'paymentStatus', 'adFee', 'sellerType', 'sellerUid']);
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['status', 'paymentStatus', 'adFee', 'sellerType', 'sellerUid',
+                      'boostedUntil', 'boostStatus', 'boostFee', 'boostDays',
+                      'boostRequestedAt'])
+          ||
+          (resource.data.get('status', 'active') == 'active'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['boostStatus', 'boostFee', 'boostDays', 'boostRequestedAt'])
+            && request.resource.data.get('boostStatus', '') == 'pending'
+            && request.resource.data.get('boostFee', 0) == 99
+            && request.resource.data.get('boostDays', 0) == 7)
+        );
       allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
     }
     match /adPhotos/{adId} {

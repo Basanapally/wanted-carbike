@@ -28,6 +28,7 @@
         .btn-delete { background: #f97316; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
         .btn-edit { background: #f1c40f; color: black; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.8rem; font-weight: 600; }
         .btn-view { background: #333; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.8rem; }
+        .btn-boost { background: #f1c40f; color: black; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
         
         #loader { text-align: center; padding: 50px; color: var(--primary); }
     header,nav,.header{background:white!important;color:#17202a!important}header *,nav *,.header *{color:#17202a!important}.spec-card b,.spec-card small,.desc-text,.title{color:#17202a!important}</style>
@@ -116,6 +117,9 @@
                 snap.forEach((adDoc) => {
                     const ad = adDoc.data();
                     const isOwner = ad.sellerUid === currentUser.uid || ad.sellerEmail === currentUser.email;
+                    const boostMs = ad.boostedUntil ? (ad.boostedUntil.toMillis ? ad.boostedUntil.toMillis() : new Date(ad.boostedUntil).getTime()) : 0;
+                    const isBoosted = boostMs > Date.now();
+                    const boostUntilText = isBoosted ? new Date(boostMs).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) : '';
                     
                     const row = document.createElement('div');
                     row.className = `ad-row ${isOwner ? 'my-ad-tag' : ''}`;
@@ -128,12 +132,14 @@
                                 ${ad.brand} ${ad.model} 
                                 ${isOwner ? '<span class="owner-label">YOUR AD</span>' : ''}
                                 ${ad.status==='pending_payment' ? '<span class="owner-label">⏳ PENDING PAYMENT / APPROVAL — NOT LIVE</span>' : ''}
+                                ${isBoosted ? `<span class="owner-label">⭐ FEATURED UNTIL ${boostUntilText}</span>` : (isOwner && ad.boostStatus==='pending' && ad.status!=='pending_payment' ? '<span class="owner-label">⏳ BOOST PENDING APPROVAL</span>' : '')}
                             </h4>
                             <small style="color:#888;">Price: RS ${Number(ad.price).toLocaleString()}</small>
                         </div>
                         <div style="display:flex; gap:10px; align-items:center;">
                             <a href="product-details.html?id=${adDoc.id}" class="btn-view">View</a>
                             ${isOwner && ad.status==='pending_payment' ? `<a href="dealer-pay.html?adId=${adDoc.id}" class="btn-edit">Pay ₹99</a>` : ''}
+                            ${isOwner && ad.status!=='pending_payment' ? `<a href="boost-pay.html?adId=${adDoc.id}" class="btn-boost">${isBoosted ? '⭐ Boost Again ₹99' : (ad.boostStatus==='pending' ? '⏳ Boost Pending — Pay ₹99' : '🚀 Boost ₹99 / 7 days')}</a>` : ''}
                             ${isOwner ? `
                                 <a href="edit-ad.html?id=${adDoc.id}" class="btn-edit">Edit</a>
                                 <button class="btn-delete" onclick="handleDelete('${adDoc.id}')">Delete</button>
