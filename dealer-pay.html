@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dealer Ad Payment ₹99 | Wanted CarBike</title>
+<title>Dealer ₹99 for Each Ad | Wanted CarBike</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0;font-family:Poppins,Arial,sans-serif;background:#f4f6f8;color:#17202a}
@@ -21,13 +21,13 @@ body{margin:0;font-family:Poppins,Arial,sans-serif;background:#f4f6f8;color:#172
 <body>
 <div class="container">
 <h1 style="color:#0b2a4a">🏪 Dealer Ad Payment</h1>
-<p>Dealer ads are <b>₹99 per ad</b>. Your ad is saved and will go <b>live after admin approval</b> of your payment screenshot.</p>
+<p><b>Dealers pay ₹99 for each ad</b> — every dealer ad is paid separately. This is not Customer Premium (₹99 for 30 days to see seller contact). Your ad is saved and will go <b>live after admin approval</b> of your payment screenshot. Optional Boost after it is live: ₹99 for 7 days.</p>
 <div class="card">
-<div style="font-size:.8rem;color:#f97316;font-weight:700;text-transform:uppercase">Per Dealer Ad</div>
-<div class="price">₹99<span> / ad</span></div>
+<div style="font-size:.8rem;color:#f97316;font-weight:700;text-transform:uppercase">Dealer — For Each Ad</div>
+<div class="price">₹99<span> / each ad</span></div>
 <p id="adInfo">Loading your ad…</p>
 <hr style="border:0;border-top:1px solid #d0d7e3;margin:20px 0">
-<p style="font-size:.85rem;font-weight:700">STEP 1: Scan QR and pay ₹99</p>
+<p style="font-size:.85rem;font-weight:700">STEP 1: Scan QR and pay ₹99 for this dealer ad</p>
 <div class="qr-section"><img src="QR.jpeg" alt="Payment QR"></div>
 <p style="font-size:.85rem;color:#667085;margin-bottom:15px">STEP 2: Send payment screenshot on WhatsApp for approval</p>
 <a href="#" id="whatsappBtn" class="btn-pay">SEND SCREENSHOT ON WHATSAPP</a>
@@ -52,7 +52,7 @@ onAuthStateChanged(auth,async user=>{
       document.getElementById('adInfo').innerHTML='<b>Your ad:</b> '+adText+'<br><b>Dealer:</b> '+(a.dealerName||'')+'<br><b>Status:</b> '+(a.status==='active'?'✅ Live':'⏳ Pending payment / approval — not live yet');
     } else document.getElementById('adInfo').innerText='Ad not found. Please check your dashboard.';
   }catch(e){document.getElementById('adInfo').innerText='Ad ID: '+adId;}
-  const msg=encodeURIComponent(`Hi Wanted CarBike!\n\nI am a dealer. I paid ₹99 for my ad.\nAd: ${adText}\nAd ID: ${adId}\nEmail: ${user.email}\n\n[Attached payment screenshot]\nPlease approve and make my ad live.`);
+  const msg=encodeURIComponent(`Hi Wanted CarBike!\n\nI am a dealer. I paid ₹99 for this ad (dealer fee is ₹99 for each ad).\nAd: ${adText}\nAd ID: ${adId}\nEmail: ${user.email}\n\n[Attached payment screenshot]\nPlease approve and make my ad live.`);
   document.getElementById('whatsappBtn').href=`https://wa.me/919701718181?text=${msg}`;
 });
 </script>

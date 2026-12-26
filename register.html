@@ -24,7 +24,8 @@
           <button type="button" id="typeUser" style="margin:0">Customer</button>
           <button type="button" id="typeDealer" style="margin:0;background:#e5e7eb!important;color:#17202a!important">🏪 Dealer</button>
         </div>
-        <p id="dealerNote" class="hidden" style="font-size:.85rem">Car &amp; bike dealers: post each ad for <b>₹99 per ad</b>. Pay by QR, send screenshot on WhatsApp, ad goes live after approval.</p>
+        <p id="customerNote" style="font-size:.85rem">Normal customer registration is <b>free</b>. Customer Premium is <b>₹99 for 30 days</b> only when you want to see seller phone &amp; WhatsApp.</p>
+        <p id="dealerNote" class="hidden" style="font-size:.85rem">Car &amp; bike dealers only: pay <b>₹99 for each ad</b> (every ad separately). Pay by QR, send screenshot on WhatsApp, ad goes live after approval. Optional Boost is ₹99 for 7 days.</p>
         <input type="text" id="regName" placeholder="Full Name">
         <input type="text" id="regDealerName" class="hidden" placeholder="Dealership / Shop Name *">
         <input type="text" id="regDealerCity" class="hidden" placeholder="Dealer City / Area *">
@@ -68,9 +69,10 @@
         let accountType = new URLSearchParams(location.search).get('type') === 'dealer' ? 'dealer' : 'user';
         function setType(t){ accountType=t;
             document.getElementById('dealerNote').classList.toggle('hidden', t!=='dealer');
+            document.getElementById('customerNote').classList.toggle('hidden', t==='dealer');
             document.getElementById('regDealerName').classList.toggle('hidden', t!=='dealer');
             document.getElementById('regDealerCity').classList.toggle('hidden', t!=='dealer');
-            document.getElementById('regTitle').innerText = t==='dealer' ? 'Dealer Register' : 'Register';
+            document.getElementById('regTitle').innerText = t==='dealer' ? 'Dealer Register — ₹99 / ad' : 'Customer Register — Free';
             document.getElementById('typeDealer').style.cssText = t==='dealer' ? 'margin:0' : 'margin:0;background:#e5e7eb!important;color:#17202a!important';
             document.getElementById('typeUser').style.cssText = t==='user' ? 'margin:0' : 'margin:0;background:#e5e7eb!important;color:#17202a!important';
         }

@@ -30,7 +30,7 @@
     </form>
     <div class="links">
         Don't have an account? <a href="register.html">Register Free</a><br><br>
-        🏪 Car / bike dealer? <a href="register.html?type=dealer">Dealer Register — ₹99 per ad</a><br><br>
+        🏪 Car / bike dealer? <a href="register.html?type=dealer">Dealer Register — ₹99 for each ad</a><br><span style="font-size:.85rem">Normal customers: Customer Premium ₹99 for 30 days to see seller contact.</span><br><br>
         <a href="index.html" style="color:#666">← Back to Home</a>
     </div>
 </div>
@@ -54,7 +54,7 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     if (new URLSearchParams(location.search).get('type') === 'dealer') {
-        document.getElementById('loginSub').innerText = 'Dealer Login — post ads at ₹99 per ad';
+        document.getElementById('loginSub').innerText = 'Dealer Login — dealers pay ₹99 for each ad';
     }
 
     // 4. Security: If user is ALREADY logged in, send them to dashboard immediately

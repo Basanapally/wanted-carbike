@@ -61,6 +61,7 @@
             <a href="post-ad.html" style="background:var(--primary); color:white; text-decoration:none; padding:15px 25px; border-radius:12px; font-weight:bold;">+ Post New Ad</a>
         </div>
 
+        <p style="background:#fff7ed;border:1px solid #f97316;padding:12px;border-radius:10px"><b>Simple Pricing:</b> ⭐ Customer Premium ₹99/30 days (see seller contact) · 🏪 Dealer ₹99 for each ad · 🚀 Boost ₹99/7 days</p>
         <h2 class="section-title">All Platform Listings</h2>
         <div id="loader">Loading ads...</div>
         <div id="allAdsContainer"></div>
@@ -134,7 +135,7 @@
                 document.getElementById('userEmail').innerText = user.email;
                 document.getElementById('statusBadge').innerHTML =
                     (data.accountType==='dealer' ? `<span class="status-badge premium">🏪 Dealer${data.dealerName?' — '+data.dealerName:''}</span> ` : '') +
-                    (data.isPremium ? `<span class="status-badge premium">⭐ Premium</span>` : `<span class="status-badge standard">Standard</span>`);
+                    (data.isPremium ? `<span class="status-badge premium">⭐ Customer Premium</span>` : `<span class="status-badge standard">Standard</span>`);
             } catch (e) {
                 console.error('Profile load failed:', e);
                 document.getElementById('userName').innerText = (user.email || 'User').split('@')[0];
@@ -187,8 +188,8 @@
                         </div>
                         <div style="display:flex; gap:10px; align-items:center;">
                             <a href="product-details.html?id=${adDoc.id}" class="btn-view">View</a>
-                            ${isOwner && ad.status==='pending_payment' ? `<a href="dealer-pay.html?adId=${adDoc.id}" class="btn-edit">Pay ₹99</a>` : ''}
-                            ${isOwner && ad.status!=='pending_payment' ? `<a href="boost-pay.html?adId=${adDoc.id}" class="btn-boost">${isBoosted ? '⭐ Boost Again ₹99' : (ad.boostStatus==='pending' ? '⏳ Boost Pending — Pay ₹99' : '🚀 Boost ₹99 / 7 days')}</a>` : ''}
+                            ${isOwner && ad.status==='pending_payment' ? `<a href="dealer-pay.html?adId=${adDoc.id}" class="btn-edit">Pay ₹99 for this dealer ad</a>` : ''}
+                            ${isOwner && ad.status!=='pending_payment' ? `<a href="boost-pay.html?adId=${adDoc.id}" class="btn-boost">${isBoosted ? '⭐ Boost Again ₹99 / 7 days' : (ad.boostStatus==='pending' ? '⏳ Boost Pending — Pay ₹99 / 7 days' : '🚀 Boost ₹99 / 7 days')}</a>` : ''}
                             ${isOwner ? `
                                 <a href="edit-ad.html?id=${adDoc.id}" class="btn-edit">Edit</a>
                                 <button class="btn-delete" onclick="handleDelete('${adDoc.id}')">Delete</button>

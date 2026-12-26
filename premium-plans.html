@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upgrade to Premium | Wanted CarBike</title>
+    <title>Customer Premium ₹99 / 30 Days | Wanted CarBike</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root { --primary: #f97316; --dark: #121212; --gold: #ffd700; --card: #1e1e1e; }
@@ -65,23 +65,23 @@
     </div>
 
     <div class="container">
-        <h1 style="color: var(--primary);">Unlock Premium</h1>
-        <p style="color: #aaa;">Premium costs ₹99 for 30 days. Activation is manual after payment screenshot verification, normally within 30 minutes during support hours.</p>
+        <h1 style="color: var(--primary);">Customer Premium</h1>
+        <p style="color: #aaa;"><b>For normal customers:</b> ₹99 for 30 days to see seller phone &amp; WhatsApp. This is <b>not</b> the dealer ad fee (dealers pay ₹99 for each ad) and <b>not</b> Boost (₹99 for 7 days). Activation is manual after payment screenshot verification, normally within 30 minutes during support hours.</p>
 
         <div class="premium-card">
-            <div style="font-size: 0.8rem; color: var(--gold); font-weight: 700; text-transform: uppercase;">Subscription </div>
+            <div style="font-size: 0.8rem; color: var(--gold); font-weight: 700; text-transform: uppercase;">Customer Premium — Seller Contact</div>
             <div class="price">₹99<span> / 30 days</span></div>
             
             <ul>
-                <li>View Seller Phone Numbers</li>
-                <li>Post Unlimited Ads</li>
+                <li>See seller phone &amp; WhatsApp for 30 days</li>
+                <li>For normal customers — not per ad</li>
                 <li>Premium Gold Badge</li>
                 <li>Priority Support</li>
             </ul>
 
             <hr style="border: 0; border-top: 1px solid #333; margin: 20px 0;">
             
-            <p style="font-size: 0.85rem; color: #ffd700;">STEP 1: Scan to Pay</p>
+            <p style="font-size: 0.85rem; color: #ffd700;">STEP 1: Scan and pay ₹99 for Customer Premium (30 days)</p>
             <div class="qr-section">
                 <img src="QR.jpeg" alt="Payment QR">
             </div>
@@ -123,7 +123,7 @@
             // Setup WhatsApp Link
             const waBtn = document.getElementById('whatsappBtn');
             const myNumber = "+91 9701718181"; // Change to your number
-            const message = encodeURIComponent(`Hi Wanted CarBike!\n\nI want to activate Premium.\nEmail: ${user.email}\n\n[Attached Screenshot]`);
+            const message = encodeURIComponent(`Hi Wanted CarBike!\n\nI paid ₹99 for Customer Premium for 30 days to see seller contact. Please activate.\nEmail: ${user.email}\n\n[Attached Screenshot]`);
             waBtn.href = `https://wa.me/${myNumber}?text=${message}`;
             
         } else {
