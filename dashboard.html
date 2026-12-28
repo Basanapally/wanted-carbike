@@ -28,7 +28,7 @@
         .btn-delete { background: #f97316; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
         .btn-edit { background: #f1c40f; color: black; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.8rem; font-weight: 600; }
         .btn-view { background: #333; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.8rem; }
-        .btn-boost { background: #f1c40f; color: black; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+        .btn-sold { background:#d90429!important; color:white!important; border:none; padding:8px 15px; border-radius:6px; cursor:pointer; font-size:0.8rem; font-weight:800; white-space:nowrap; } .thumb-wrap{position:relative;flex:none}.thumb-wrap .sold-stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.thumb-wrap .sold-stamp span{transform:rotate(-18deg);border:3px solid #d90429;color:#d90429;background:rgba(255,255,255,.9);padding:1px 7px;border-radius:4px;font-size:13px;font-weight:900;letter-spacing:1px}.ad-row.sold{opacity:.88}.ad-row.sold img{filter:grayscale(.35)} .btn-boost { background: #f1c40f; color: black; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
         
         #loader { text-align: center; padding: 50px; color: var(--primary); }
     header,nav,.header{background:white!important;color:#17202a!important}header *,nav *,.header *{color:#17202a!important}.spec-card b,.spec-card small,.desc-text,.title{color:#17202a!important}</style>
@@ -70,7 +70,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDTl1dj4F-We96czvRrLEptlAWKM2n5ubk",
@@ -162,36 +162,37 @@
                 }
 
                 let shown = 0;
-                snap.forEach((adDoc) => {
+                [...snap.docs].sort((x,y)=>((x.data().status==='sold')-(y.data().status==='sold'))).forEach((adDoc) => {
                     const ad = adDoc.data();
                     const isOwner = ad.sellerUid === currentUser.uid || ad.sellerEmail === currentUser.email;
-                    if (ad.status && ad.status !== 'active' && !isOwner) return;
+                    if (ad.status && ad.status !== 'active' && ad.status !== 'sold' && !isOwner) return;
                     shown++;
                     const boostMs = ad.boostedUntil ? (ad.boostedUntil.toMillis ? ad.boostedUntil.toMillis() : new Date(ad.boostedUntil).getTime()) : 0;
-                    const isBoosted = boostMs > Date.now();
+                    const isSold = ad.status === 'sold'; const isBoosted = !isSold && boostMs > Date.now();
                     const boostUntilText = isBoosted ? new Date(boostMs).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) : '';
                     
                     const row = document.createElement('div');
-                    row.className = `ad-row ${isOwner ? 'my-ad-tag' : ''}`;
+                    row.className = `ad-row ${isOwner ? 'my-ad-tag' : ''} ${isSold ? 'sold' : ''}`;
                     row.id = `row-${adDoc.id}`;
 
                     row.innerHTML = `
-                        <img src="${ad.photos ? ad.photos[0] : 'wbc.jpg'}" onerror="this.src='wbc.jpg'">
+                        <span class="thumb-wrap"><img src="${ad.photos ? ad.photos[0] : 'wbc.jpg'}" onerror="this.src='wbc.jpg'">${isSold?'<span class="sold-stamp"><span>SOLD</span></span>':''}</span>
                         <div class="ad-info">
                             <h4 style="margin:0;">
                                 ${ad.brand} ${ad.model} 
                                 ${isOwner ? '<span class="owner-label">YOUR AD</span>' : ''}
-                                ${ad.status==='pending_payment' ? '<span class="owner-label">⏳ PENDING PAYMENT / APPROVAL — NOT LIVE</span>' : ''}
-                                ${isBoosted ? `<span class="owner-label">⭐ FEATURED UNTIL ${boostUntilText}</span>` : (isOwner && ad.boostStatus==='pending' && ad.status!=='pending_payment' ? '<span class="owner-label">⏳ BOOST PENDING APPROVAL</span>' : '')}
+                                ${isSold ? '<span class="owner-label" style="background:#d90429">🔴 SOLD</span>' : ''} ${ad.status==='pending_payment' ? '<span class="owner-label">⏳ PENDING PAYMENT / APPROVAL — NOT LIVE</span>' : ''}
+                                ${isBoosted ? `<span class="owner-label">⭐ FEATURED UNTIL ${boostUntilText}</span>` : (isOwner && !isSold && ad.boostStatus==='pending' && ad.status!=='pending_payment' ? '<span class="owner-label">⏳ BOOST PENDING APPROVAL</span>' : '')}
                             </h4>
                             <small style="color:#888;">Price: RS ${Number(ad.price).toLocaleString()}</small>
                         </div>
                         <div style="display:flex; gap:10px; align-items:center;">
                             <a href="product-details.html?id=${adDoc.id}" class="btn-view">View</a>
                             ${isOwner && ad.status==='pending_payment' ? `<a href="dealer-pay.html?adId=${adDoc.id}" class="btn-edit">Pay ₹99 for this dealer ad</a>` : ''}
-                            ${isOwner && ad.status!=='pending_payment' ? `<a href="boost-pay.html?adId=${adDoc.id}" class="btn-boost">${isBoosted ? '⭐ Boost Again ₹99 / 7 days' : (ad.boostStatus==='pending' ? '⏳ Boost Pending — Pay ₹99 / 7 days' : '🚀 Boost ₹99 / 7 days')}</a>` : ''}
+                            ${isOwner && !isSold && ad.status!=='pending_payment' ? `<a href="boost-pay.html?adId=${adDoc.id}" class="btn-boost">${isBoosted ? '⭐ Boost Again ₹99 / 7 days' : (ad.boostStatus==='pending' ? '⏳ Boost Pending — Pay ₹99 / 7 days' : '🚀 Boost ₹99 / 7 days')}</a>` : ''}
+                            ${ad.sellerUid===currentUser.uid && (!ad.status || ad.status==='active') ? `<button class="btn-sold" onclick="handleMarkSold('${adDoc.id}')">✅ Mark as Sold</button>` : ''}
                             ${isOwner ? `
-                                <a href="edit-ad.html?id=${adDoc.id}" class="btn-edit">Edit</a>
+                                ${isSold?'':`<a href="edit-ad.html?id=${adDoc.id}" class="btn-edit">Edit</a>`}
                                 <button class="btn-delete" onclick="handleDelete('${adDoc.id}')">Delete</button>
                             ` : ''}
                         </div>
@@ -205,6 +206,15 @@
                 loader.innerText = "Failed to load database.";
             }
         }
+
+        window.handleMarkSold = async (id) => {
+            if (!confirm("Mark this ad as SOLD? Buyers will see a SOLD stamp and seller contact/boost will be hidden.")) return;
+            try {
+                await updateDoc(doc(db, "ads", id), { status: "sold", soldAt: serverTimestamp() });
+                alert("Ad marked as SOLD.");
+                renderAllAds(auth.currentUser);
+            } catch (e) { console.error(e); alert("Could not mark as sold. Please try again."); }
+        };
 
         // Global Delete Function
         window.handleDelete = async (id) => {

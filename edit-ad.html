@@ -98,6 +98,7 @@
             if (snap.exists()) {
                 const data = snap.data();
                 adOwnerUid = data.sellerUid || null;
+                if (data.status === 'sold') { alert('This ad is SOLD and cannot be edited.'); window.location.href = 'dashboard.html'; return; }
                 document.getElementById('category').value = data.category;
                 document.getElementById('brand').value = data.brand;
                 document.getElementById('model').value = data.model;

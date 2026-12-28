@@ -14,7 +14,7 @@ body { margin: 0; font-family: 'Poppins', sans-serif; background: var(--dark); c
 
 .gallery-container { width: 100%; height: 300px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #000; }
 .gallery-container img { width: 100%; height: 100%; object-fit: contain; flex-shrink: 0; scroll-snap-align: start; }
-.gallery-container::-webkit-scrollbar { display: none; }
+.gallery-container::-webkit-scrollbar { display: none; } .gallery-wrap{position:relative}.sold-stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}.sold-stamp span{transform:rotate(-15deg);border:6px solid #d90429;color:#d90429;background:rgba(255,255,255,.9);padding:8px 30px;border-radius:10px;font-size:48px;font-weight:900;letter-spacing:6px}.sold-box{margin-top:30px;background:#fff1f2;border:2px solid #d90429;color:#9f1239;padding:25px;border-radius:15px;text-align:center}
 .swipe-hint { text-align: center; font-size: 0.7rem; color: #888; margin-top: 5px; }
 
 .main-content { padding: 20px; }
@@ -99,21 +99,21 @@ async function loadVehicleData() {
 
         if (snap.exists()) {
             const data = snap.data();
-            if (data.status && data.status !== 'active' && (!currentUser || currentUser.uid !== data.sellerUid)) {
+            const sold = data.status === 'sold'; if (data.status && data.status !== 'active' && !sold && (!currentUser || currentUser.uid !== data.sellerUid)) {
                 document.getElementById('detailsPage').innerHTML = "This ad is not live yet.";
                 return;
             }
             let allPhotos = data.photos || [];
             let sellerPhone = null;
             if(currentUser){try{const ph=await getDoc(doc(db,"adPhotos",adId));if(ph.exists())allPhotos=allPhotos.concat(ph.data().extraPhotos||[]);}catch(e){}}
-            if(isPremium||(currentUser&&currentUser.uid===data.sellerUid)){try{const pr=await getDoc(doc(db,"adPrivate",adId));if(pr.exists())sellerPhone=pr.data().phone;}catch(e){}}
+            if(!sold&&(isPremium||(currentUser&&currentUser.uid===data.sellerUid))){try{const pr=await getDoc(doc(db,"adPrivate",adId));if(pr.exists())sellerPhone=pr.data().phone;}catch(e){}}
             const photos = currentUser ? allPhotos : allPhotos.slice(0,2);
             const galleryHtml = photos.length > 0 
                 ? photos.map(url => `<img src="${url}">`).join('')
                 : `<img src="https://via.placeholder.com/400x300?text=No+Images+Available">`;
 
             document.getElementById('detailsPage').innerHTML = `
-                <div class="gallery-container">${galleryHtml}</div>
+                <div class="gallery-wrap"><div class="gallery-container">${galleryHtml}</div>${sold?'<div class="sold-stamp"><span>SOLD</span></div>':''}</div>
                 <p class="swipe-hint">${currentUser ? (photos.length>1?'← Swipe to see more photos →':'') : (allPhotos.length>2?'Showing 2 of '+allPhotos.length+' photos — register free to see all photos':'')}</p>
 
                 <div class="main-content">
@@ -132,10 +132,10 @@ async function loadVehicleData() {
                         <div class="desc-text">${data.desc || 'No additional details provided by the seller.'}</div>
                     </div>
 
-                    <!-- PAYMENT SECTION -->
+                    ${sold?'<div class="sold-box"><h3>🔴 This vehicle is SOLD</h3><p>Seller contact is hidden for sold ads.</p></div>':`<!-- PAYMENT SECTION -->
                     <div class="lock-box">
                         ${isPremium ? `<h3>✅ Seller Contact Unlocked</h3><p style="font-size:1.2rem;color:#ffd700;font-weight:700;">${sellerPhone||'Seller phone not given'}</p>` : currentUser ? `<h3>⭐ Seller Contact Locked</h3><p>You are registered. Take <b>Customer Premium ₹99 for 30 days</b> to see seller phone and WhatsApp.</p><a href="premium-plans.html" class="btn-pay">Customer Premium ₹99 / 30 days</a>` : `<h3>🔐 Register Free to Contact Seller</h3><p>Browse all listings free. Register or login first, then take Customer Premium ₹99 for 30 days to see seller contact details and all photos.</p><a href="register.html?next=${encodeURIComponent(location.pathname+location.search)}" class="btn-pay">Register Free</a><p style="margin-top:12px;"><a href="login.html?next=${encodeURIComponent(location.pathname+location.search)}" style="color:#ffd700;">Already registered? Login</a></p>`}
-                    </div>
+                    </div>`}
                 </div>
             `;
         } else {

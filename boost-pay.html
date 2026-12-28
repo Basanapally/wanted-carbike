@@ -53,6 +53,7 @@ onAuthStateChanged(auth,async user=>{
     const a=s.data();
     if(a.sellerUid!==user.uid){info.innerText='This ad belongs to another account. Please login with the account that posted this ad.';return;}
     adText=`${a.brand||''} ${a.model||''} (${a.category||''}) — ₹${Number(a.price||0).toLocaleString('en-IN')}`;
+    if(a.status==='sold'){info.innerText='This ad is SOLD. Boost is not available for sold ads.';return;}
     if(a.status==='pending_payment'){
       info.innerHTML='<b>Your ad:</b> '+adText+'<br><b>Status:</b> ⏳ Ad is not live yet — complete the dealer ad payment first, then boost.';
       document.getElementById('whatsappBtn').href='dealer-pay.html?adId='+adId;

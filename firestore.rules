@@ -16,7 +16,9 @@ rules_version = '2';
 //      10-digit Indian mobile stored privately in adPrivate.
 //   3. Dealer ads start pending_payment at Rs99/ad; only admin (console)
 //      flips status to 'active' after QR payment + WhatsApp approval.
-//   4. Boost Rs99/7 days: owner may only request (boostStatus 'pending');
+//   4. Mark as Sold: owner of a live ad may only set status 'sold'
+//      + soldAt (server time). Sold ads hide contact and cannot boost.
+//   5. Boost Rs99/7 days: owner may only request (boostStatus 'pending');
 //      only admin sets boostedUntil. No self-boosting, no self-activation.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -55,6 +57,7 @@ service cloud.firestore {
         && !('boostStatus' in request.resource.data)
         && !('boostFee' in request.resource.data)
         && !('boostDays' in request.resource.data)
+        && !('soldAt' in request.resource.data)
         && (
           (isDealer()
             && request.resource.data.get('sellerType', '') == 'dealer'
@@ -75,10 +78,11 @@ service cloud.firestore {
       // boostedUntil 7 days ahead and boostStatus 'active'.
       allow update: if signedIn() && resource.data.sellerUid == request.auth.uid
         && (
-          !request.resource.data.diff(resource.data).affectedKeys()
-             .hasAny(['status', 'paymentStatus', 'adFee', 'sellerType', 'sellerUid',
+          (resource.data.get('status', 'active') != 'sold'
+            && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['status', 'soldAt', 'paymentStatus', 'adFee', 'sellerType', 'sellerUid',
                       'boostedUntil', 'boostStatus', 'boostFee', 'boostDays',
-                      'boostRequestedAt'])
+                      'boostRequestedAt']))
           ||
           (resource.data.get('status', 'active') == 'active'
             && request.resource.data.diff(resource.data).affectedKeys()
@@ -86,6 +90,12 @@ service cloud.firestore {
             && request.resource.data.get('boostStatus', '') == 'pending'
             && request.resource.data.get('boostFee', 0) == 99
             && request.resource.data.get('boostDays', 0) == 7)
+          ||
+          (resource.data.get('status', 'active') == 'active'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'soldAt'])
+            && request.resource.data.get('status', '') == 'sold'
+            && request.resource.data.get('soldAt', request.time) == request.time)
         );
 
       allow delete: if signedIn() && resource.data.sellerUid == request.auth.uid;
@@ -107,7 +117,10 @@ service cloud.firestore {
     match /adPrivate/{adId} {
       // Seller contact: owner or Premium users only.
       allow read: if signedIn()
-        && (resource.data.sellerUid == request.auth.uid || isPremium());
+        && (resource.data.sellerUid == request.auth.uid
+            || (isPremium()
+                && get(/databases/$(database)/documents/ads/$(adId)).data
+                     .get('status', 'active') != 'sold'));
       allow create: if emailVerified()
         && request.resource.data.sellerUid == request.auth.uid
         && request.resource.data.get('phone', '').matches('^[6-9][0-9]{9}$');
